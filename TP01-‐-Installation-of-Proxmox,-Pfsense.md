@@ -148,6 +148,12 @@ big attention on the disk, the network configuration also. no firewall, and indi
 
 pwd of the user Benja
 
+### TEST
+
+<img width="1093" height="707" alt="image" src="https://github.com/user-attachments/assets/247c57d8-604d-4592-bc08-30a235de5134" />
+
+Ce qui conclut ce premier TP
+
 </details>
 
 <details>
