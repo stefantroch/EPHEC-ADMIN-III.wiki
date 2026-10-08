@@ -97,7 +97,59 @@ DHCP is also setted on it
 </details>
 <details>
 <summary><b>PROXMOX INSTALLATION</b></summary>
+
+### Configuration
+
+We started the VM `hyp0801` on `https://hyp-01.lab.ephec-ti.be` with graphical installation?
+
+* 8gb
+* IP 172.31.80.8
+* GW 172.31.80.254
+* DNS 172.31.80.254
+* FQDN  hyps0801.lab.ephec-ti.be
+
+### Linux Bridge
+
+<img width="758" height="250" alt="image" src="https://github.com/user-attachments/assets/c2cf545f-0410-4481-a4c6-7795e4d6d1fc" />
+
+We've configured a Bridge Linux. with no IP, vlan enabled and linked with the physical port StuVmNet .
+
+
+
+### Volume for the VM 
+
+We've created a ZFS disk RAID 1 with the 2 available disks
+
+We've also download de iso debian-13.7
+
+ after that we've temporarly connected our proxmox into stuVMNet gateway
+
+<img width="602" height="315" alt="image" src="https://github.com/user-attachments/assets/20f05c68-4b28-46f5-91bc-212d192a0a91" />
+
+
+
+
 </details>
+
+
+<details>
+<summary><b>My first VM</b></summary>
+
+### configuration
+
+We follow the step of the TP
+
+<img width="766" height="566" alt="image" src="https://github.com/user-attachments/assets/166c2e86-8bc0-4825-a4eb-68646c61cd91" />
+
+big attention on the disk, the network configuration also. no firewall, and indicate de n of the vlan
+
+
+<img width="617" height="427" alt="image" src="https://github.com/user-attachments/assets/be712a80-20ca-4471-9e6e-86f14c21d175" />
+
+pwd of the user Benja
+
+</details>
+
 <details>
 <summary><b>My Network</b></summary>
 
@@ -116,10 +168,10 @@ DHCP is also setted on it
 | Machine | Interface / Network | IP Address | Notes |
 |---------|---------------------|------------|-------|
 | Jump server | ens18 / stuMgm | 172.31.80.152/24 | Remote access host |
-| pfSense fwns0701 | WAN / stuWan | 172.31.90.7/24 | Internet access |
-| pfSense fwns0701 | MGM / stuMgm | 172.31.80.27/24 | Management interface |
-| pfSense fwns0701 | OPT2 / VLAN 70 | 10.7.0.254/24 | VM gateway |
-| Proxmox hyps0701 | NIC1 / stuMgm | 172.31.80.7/24 | Proxmox web interface |
-| Proxmox hyps0701 | vmnets.70 | 10.7.0.253/24 | Temporary test IP address |
-| Future VM | ens18 / VLAN 70 | 10.7.0.51/24 | IP address shown in my diagram |
+| pfSense fwns0801 | WAN / stuWan | 172.31.90.8/24 | Internet access |
+| pfSense fwns0801 | MGM / stuMgm | 172.31.80.208/24 | Management interface |
+| pfSense fwns0801 | OPT2 / VLAN 70 | 10.7.0.254/24 | VM gateway |
+| Proxmox hyps0801 | NIC1 / stuMgm | 172.31.80.8/24 | Proxmox web interface |
+| Proxmox hyps0801 | vmnets.70 | 10.8.0.253/24 | Temporary test IP address |
+| Future VM | ens18 / VLAN 70 | 10.8.0.51/24 | IP address shown in my diagram |
 </details>
