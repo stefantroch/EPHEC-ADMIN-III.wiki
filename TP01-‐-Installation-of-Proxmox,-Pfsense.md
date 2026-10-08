@@ -172,6 +172,6 @@ pwd of the user Benja
 | pfSense fwns0801 | MGM / stuMgm | 172.31.80.208/24 | Management interface |
 | pfSense fwns0801 | OPT2 / VLAN 70 | 10.7.0.254/24 | VM gateway |
 | Proxmox hyps0801 | NIC1 / stuMgm | 172.31.80.8/24 | Proxmox web interface |
-| Proxmox hyps0801 | vmnets.70 | 10.8.0.253/24 | Temporary test IP address |
-| Future VM | ens18 / VLAN 70 | 10.8.0.51/24 | IP address shown in my diagram |
+| Proxmox hyps0801 | vmnets.80 | 10.8.0.253/24 | Temporary test IP address |
+| Future VM | ens18 / VLAN 80 | 10.8.0.51/24 | IP address shown in my diagram |
 </details>
