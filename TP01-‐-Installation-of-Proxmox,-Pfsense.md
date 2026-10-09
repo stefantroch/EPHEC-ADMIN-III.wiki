@@ -137,6 +137,10 @@ We've also download de iso debian-13.7
 
 ### configuration
 
+| User | Pwd | connexion type |
+|---------|---------|----------------|
+| root | Classic pwd | use proxmox connexion |
+
 We follow the step of the TP
 
 <img width="766" height="566" alt="image" src="https://github.com/user-attachments/assets/166c2e86-8bc0-4825-a4eb-68646c61cd91" />
