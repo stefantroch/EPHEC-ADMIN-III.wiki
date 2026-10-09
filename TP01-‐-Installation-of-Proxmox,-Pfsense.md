@@ -100,6 +100,11 @@ DHCP is also setted on it
 
 ### Configuration
 
+| User | Pwd | connexion type |
+|---------|---------|----------------|
+| root | Classic pwd | use proxmox connexion |
+
+
 We started the VM `hyp0801` on `https://hyp-01.lab.ephec-ti.be` with graphical installation?
 
 * 8gb
@@ -137,9 +142,7 @@ We've also download de iso debian-13.7
 
 ### configuration
 
-| User | Pwd | connexion type |
-|---------|---------|----------------|
-| root | Classic pwd | use proxmox connexion |
+
 
 We follow the step of the TP
 
