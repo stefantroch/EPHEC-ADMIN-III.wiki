@@ -1,15 +1,28 @@
 <details>
-<summary><b>Intro</b></summary>
+<summary><b>Prerequisite</b></summary>
+
+## The second proxmox
+
+We've installed the second proxmox like the first one. We followed the same steps
 
 
-</details>
-<details>
-<summary><b>Network preparation</b></summary>
-## Table hypervisor
 
 ## New VM
 
 The capacity of the hard drive of the VM2 was a little bit smaller than the first one. So I didn't install de GUI.
+
+<img width="472" height="332" alt="image" src="https://github.com/user-attachments/assets/539a44fd-33aa-4c5f-acf2-a67a33856f76" />
+
+<img width="247" height="151" alt="image" src="https://github.com/user-attachments/assets/9f07255a-bfc6-4e34-b974-12b1e01ba2de" />
+
+</details>
+<details>
+<summary><b>Network preparation</b></summary>
+
+## Table hypervisor
+
+
+
 
 </details>
 <details>
