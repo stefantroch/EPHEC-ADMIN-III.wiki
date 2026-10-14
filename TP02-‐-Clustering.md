@@ -1,4 +1,24 @@
 <details>
+<summary><b>Intro</b></summary>
+
+
+</details>
+<details>
+<summary><b>Network preparation</b></summary>
+## Table hypervisor
+
+## New VM
+
+The capacity of the hard drive of the VM2 was a little bit smaller than the first one. So I didn't install de GUI.
+
+</details>
+<details>
+<summary><b>Intro</b></summary>
+
+
+</details>
+
+<details>
 <summary><b>Prerequisite</b></summary>
 
 <img width="705" height="358" alt="image" src="https://github.com/user-attachments/assets/76630c68-41b8-4cd9-8434-ef97f98d2b66" />
