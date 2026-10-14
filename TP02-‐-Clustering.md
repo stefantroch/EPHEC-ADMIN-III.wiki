@@ -21,8 +21,30 @@ The capacity of the hard drive of the VM2 was a little bit smaller than the firs
 
 ## Table hypervisor
 
+### hyps0801
 
+| Réseau EPHEC | Adresse MAC | Nom Linux | Linux Bridge actuel |
+|---|---|---|---|
+| stuMgm | BC:24:11:3B:69:6C | nic0 | vmbr0 |
+| stuVmNet | BC:24:11:B2:1F:07 | nic1 | lan |
+| stuMig | BC:24:11:02:CA:62 | nic2 | Aucun |
+| stuSan | BC:24:11:7E:09:AD | nic3 | Aucun |
 
+### hyps0802
+
+| Réseau EPHEC | Adresse MAC | Nom Linux | Linux Bridge actuel |
+|---|---|---|---|
+| stuMgm | BC:24:11:B1:33:40 | nic0 | vmbr0 |
+| stuVmNet | BC:24:11:70:79:E8 | nic1 | Aucun |
+| stuMig | BC:24:11:70:1A:ED | nic2 | Aucun |
+| stuSan | BC:24:11:96:DC:4F | nic3 | Aucun |
+
+## Linux bridges
+
+- San
+
+`hyps0801`
+`hyps0802`
 
 </details>
 <details>
