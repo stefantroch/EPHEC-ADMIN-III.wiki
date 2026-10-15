@@ -53,6 +53,9 @@ The capacity of the hard drive of the VM2 was a little bit smaller than the firs
 
 </details>
 
+<img width="1600" height="627" alt="WhatsApp Image 2026-10-15 at 14 31 03" src="https://github.com/user-attachments/assets/2108e328-a04c-49f6-9b54-70d4d1da801b" />
+
+
 <details>
 <summary><b>Prerequisite</b></summary>
 
@@ -63,6 +66,10 @@ The capacity of the hard drive of the VM2 was a little bit smaller than the firs
 <img width="1032" height="543" alt="image" src="https://github.com/user-attachments/assets/9b641c8a-ddb5-4744-8686-f72cee37df8c" />
 
 <img width="756" height="487" alt="image" src="https://github.com/user-attachments/assets/84d8ef1c-d13b-48fb-84ca-cd40942f96ec" />
+
+
+
+
 
 
 </details>
