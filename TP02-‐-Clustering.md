@@ -1,46 +1,68 @@
 <details>
-<summary><b>Purpose of this lab</b></summary>
+<summary><b>Prerequisite</b></summary>
 
-The purpose of this lab is to create a cluster between 2 VM on our proxmox. It's also to create a SAN and to understand the differences types of stockage 
+## The second proxmox
+
+We've installed the second proxmox like the first one. We followed the same steps
+
+
+
+## New VM
+
+The capacity of the hard drive of the VM2 was a little bit smaller than the first one. So I didn't install de GUI.
+
+<img width="472" height="332" alt="image" src="https://github.com/user-attachments/assets/539a44fd-33aa-4c5f-acf2-a67a33856f76" />
+
+<img width="247" height="151" alt="image" src="https://github.com/user-attachments/assets/9f07255a-bfc6-4e34-b974-12b1e01ba2de" />
 
 </details>
+<details>
+<summary><b>Network preparation</b></summary>
 
+## Table hypervisor
+
+### hyps0801
+
+| Réseau EPHEC | Adresse MAC | Nom Linux | Linux Bridge actuel |
+|---|---|---|---|
+| stuMgm | BC:24:11:3B:69:6C | nic0 | vmbr0 |
+| stuVmNet | BC:24:11:B2:1F:07 | nic1 | lan |
+| stuMig | BC:24:11:02:CA:62 | nic2 | Aucun |
+| stuSan | BC:24:11:7E:09:AD | nic3 | Aucun |
+
+### hyps0802
+
+| Réseau EPHEC | Adresse MAC | Nom Linux | Linux Bridge actuel |
+|---|---|---|---|
+| stuMgm | BC:24:11:B1:33:40 | nic0 | vmbr0 |
+| stuVmNet | BC:24:11:70:79:E8 | nic1 | Aucun |
+| stuMig | BC:24:11:70:1A:ED | nic2 | Aucun |
+| stuSan | BC:24:11:96:DC:4F | nic3 | Aucun |
+
+## Linux bridges
+
+- San
+
+`hyps0801`
+`hyps0802`
+
+</details>
+<details>
+<summary><b>Intro</b></summary>
+
+
+</details>
 
 <details>
 <summary><b>Prerequisite</b></summary>
-
-In the previous lab, you installed a Debian virtual machines. Create a second one, it will be
-useful to validate this laboratory
-
-</details>
-
-<details>
-<summary><b>Intial Setup</b></summary>
-
-## Create a second hypervisor
-
-We follow the same steps as the TP1 
-
-https://github.com/stefantroch/EPHEC-ADMIN-III/wiki
-
-## Create a second VM
-
-We follow the same steps as the TP1
-
-
-https://github.com/stefantroch/EPHEC-ADMIN-III/wiki
-
-</details>
-
-
-<details>
-<summary><b>Prerequisite</b></summary>
-
-
-</details>
 
 <img width="705" height="358" alt="image" src="https://github.com/user-attachments/assets/76630c68-41b8-4cd9-8434-ef97f98d2b66" />
 
 <img width="676" height="211" alt="image" src="https://github.com/user-attachments/assets/3436622f-9c81-4319-bf51-0dea4d932d15" />
 
 <img width="1032" height="543" alt="image" src="https://github.com/user-attachments/assets/9b641c8a-ddb5-4744-8686-f72cee37df8c" />
+
+<img width="756" height="487" alt="image" src="https://github.com/user-attachments/assets/84d8ef1c-d13b-48fb-84ca-cd40942f96ec" />
+
+
+</details>
