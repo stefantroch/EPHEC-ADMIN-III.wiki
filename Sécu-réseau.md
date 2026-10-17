@@ -13,145 +13,101 @@ initial prenom + nom @acme-be.example
 
 # TP1 — Fiche de renseignement ACME-BE — Stéfan Troch
 
-ACME-BE est une PME fictive utilisée comme cible du TP OSINT. L’analyse des fichiers fournis a permis de confirmer **6 flags sur les 10 annoncés**.
-
-Les commandes ci-dessous servent à reproduire les découvertes dans Kali. Les pages HTML, `robots.txt` et le contenu de `/interne-old/` n’ont pas été fournis. La capture demandée et les observations du test SET restent à ajouter.
+Audit de l’exposition de la PME fictive ACME-BE à partir de la cible originale du dépôt du TP. **9 flags sont confirmés.**
 
 ## Trouvailles
 
-Dans le TP, les indices sont placés volontairement. La colonne « Fuite volontaire ? » distingue une information normalement destinée au public d’une exposition qui serait involontaire pour une entreprise réelle.
+Ces trouvailles portent sur les informations sensibles et les mauvaises pratiques qui augmentent concrètement le risque de compromission. Dans le scénario, leur exposition n’est pas souhaitable ; les indices ont été placés volontairement pour le TP.
 
-Les chemins `/files/…` correspondent à la médiathèque décrite dans le README. L’accessibilité HTTP de chaque fichier depuis Kali reste à vérifier.
-
-| # | Information | Source (page / fichier) | Méthode (outil, commande) | Fuite volontaire ? |
+| # | Information et risque | Source (page / fichier) | Méthode (outil, commande) | Fuite volontaire ? |
 |---|---|---|---|---|
-| 1 | Le contact presse publié est `communication@acme-be.example`. | `/files/rapport-2025.pdf`, page 1 | Lecture du PDF ou `pdftotext rapport-2025.pdf -` | Oui : contact de communication publique. |
-| 2 | Un nouveau site e-commerce est en préparation. | `/files/rapport-2025.pdf`, page 1 | Lecture du texte du PDF. | Oui : information du rapport public. |
-| 3 | Les propriétés du PDF donnent l’auteur `j.lefevre` et le logiciel déclaré `Microsoft Word 2019`. Ces propriétés ne prouvent pas l’existence d’un compte actif. | `rapport-2025.pdf`, champs `Author` et `Producer` | `exiftool -Author -Producer rapport-2025.pdf` | Non : métadonnées exposées avec le document. |
-| 4 | Le champ `Keywords` du PDF contient `ACME{pdf_metadata_auteur}`. | `rapport-2025.pdf`, métadonnées | `exiftool -Keywords rapport-2025.pdf` | Non dans le scénario ; flag prévu par le TP. |
-| 5 | L’auteur et le dernier modificateur du document VPN sont `m.vandenberghe`. La date déclarée de création et de modification est le 14/03/2025 à 09:12 UTC. | `procedure-vpn.docx` → `docProps/core.xml` | `unzip -p procedure-vpn.docx docProps/core.xml` | Non : propriétés internes du document. |
-| 6 | Le document VPN révèle le chemin `C:\Users\m.vandenberghe\Documents\acme\procedures\vpn.docx`. | `procedure-vpn.docx`, texte du document | Lecture du DOCX ou inspection de `word/document.xml`. | Non : chemin interne présent dans un document diffusé. |
-| 7 | Sophie Maes est nommée comme responsable IT dans la procédure VPN. Le document contient aussi le jeton `ACME{docx_chemin_interne}`. | `procedure-vpn.docx`, texte « Responsable : Sophie Maes (IT) ». | `unzip -p procedure-vpn.docx word/document.xml` | Non : informations d’une procédure interne. |
-| 8 | La photo d’équipe porte l’auteur `s.maes` et la description « Reunion equipe IT - migration VPN ». | `equipe-2024.jpg`, EXIF `Artist` et `ImageDescription` | `exiftool -Artist -ImageDescription equipe-2024.jpg` | Non : métadonnées de la photo. |
-| 9 | La date de prise de vue déclarée est le 28/11/2024 à 16:05:41. Le matériel déclaré est un Apple iPhone 13. Le fuseau horaire de cette date EXIF n’est pas indiqué. | `equipe-2024.jpg`, EXIF `DateTimeOriginal`, `Make`, `Model` | `exiftool -DateTimeOriginal -Make -Model equipe-2024.jpg` | Non : détails techniques et temporels exposés. |
-| 10 | Un post-it visible sur la photo révèle le SSID `ACME-Guest` et le mot de passe de démonstration `ACME{zoom_sur_le_post_it}`. | `equipe-2024.jpg`, post-it jaune en haut à droite | Zoom sur la photo et lecture des deux lignes du mot de passe. | Non : secret visible à l’arrière-plan. |
-| 11 | Le QR code encode une configuration Wi-Fi : SSID `ACME-Guest`, type `WPA`, mot de passe de démonstration `ACME{qr_code_scanne}`. | `/files/qr.png` | `zbarimg --raw qr.png` | Non : secret encodé dans un élément publié. |
-| 12 | Une note interne demande de désactiver l’autoindex de `/files/` et porte les initiales `MV`. Ces initiales seules ne permettent pas d’identifier leur auteur. | `/files/notes.txt` | `cat notes.txt` | Non : le fichier indique « ne pas publier ». |
-| 13 | Le jeton Base64 de la note se décode en `ACME{base64_facile_a_lire}`. Le Base64 est un encodage réversible, pas un chiffrement. | `notes.txt`, ligne « jeton de demo (base64) ». | Décodage avec `base64 -d`. | Non : le contenu reste lisible après décodage. |
-| 14 | Une archive ZIP est ajoutée à la fin de `logo.png`. Elle contient `secret.txt`, qui révèle `ACME{binwalk_zip_planque}`. | `/files/logo.png` → archive ZIP → `secret.txt` | `unzip -p logo.png secret.txt` | Non dans le scénario ; dissimulation prévue par le TP. |
-| 15 | Le serveur est configuré pour afficher la liste des fichiers de `/files/` avec `autoindex on;`. | `nginx.conf`, bloc `location /files/` | Lecture de la configuration fournie. | Non : exposition volontairement mal configurée dans le TP. |
+| 1 | **Même couple identifiant / mot de passe pour Windows, le VPN et le webmail.** La note décrit une réutilisation qui, combinée à l’absence de MFA annoncée, augmente la portée d’un vol de mot de passe. | `/interne-old/index.html`, mémo IT | Lecture de la sauvegarde indiquée par `robots.txt`. | Non : pratique interne révélée dans une ancienne sauvegarde. |
+| 2 | **Mot de passe administrateur partagé.** M. Vandenberghe indique l’avoir fixé et demande d’être consulté avant de le changer. Un secret commun complique la révocation des accès et l’attribution des actions à une personne. | `/interne-old/index.html`, signature de l’administrateur système | Lecture de la note de migration. | Non : information d’administration exposée publiquement. |
+| 3 | **HTTPS et MFA reportés après la migration VPN.** Le commentaire du portail précise que les identifiants sont transmis en clair ; le formulaire est servi en HTTP dans la cible. Cela expose les identifiants pendant leur transmission et réduit les obstacles à leur réutilisation après un phishing. | `/webmail.html`, commentaire avant le formulaire ; `nginx.conf`, écoute HTTP | `Ctrl+U` sur le portail et lecture de la configuration fournie. | Mauvaise configuration du scénario, pas une information destinée au public. |
+| 4 | **Ancienne sauvegarde interne accessible sans contrôle d’accès dans la configuration fournie.** Son chemin est révélé dans le code de l’accueil et dans `robots.txt`. Elle expose des pratiques d’authentification sensibles. `Disallow` ne protège pas l’accès au dossier. | `/index.html`, commentaire HTML ; `/robots.txt` ; `/interne-old/index.html` | Lecture du code source, puis du chemin indiqué. | Non : sauvegarde et commentaire oubliés. |
+| 5 | **Liste du dossier de fichiers activée et documents internes dans l’espace public.** L’autoindex facilite la découverte des fichiers, dont `notes.txt` (« ne pas publier ») et la procédure VPN. | `nginx.conf`, bloc `location /files/` avec `autoindex on;` ; `/files/notes.txt` ; `/files/procedure-vpn.docx` | Lecture de la configuration et des fichiers publiés. | Non : note et procédure internes diffusées avec les fichiers publics. |
+| 6 | **Mots de passe Wi-Fi exposés dans une photo et un QR code publié.** Ils peuvent être récupérés sans demander l’accès à l’accueil. S’ils étaient encore valides, une personne à portée du réseau pourrait tenter de les utiliser. | `/files/equipe-2024.jpg`, post-it jaune ; `/files/qr.png` | Zoom sur le post-it ; `zbarimg --raw qr.png`. | Non pour la photo ; le QR est prévu pour les visiteurs sur place, mais sa publication élargit sa diffusion. |
+| 7 | **Jeton de démonstration publié dans une note interne sous forme Base64.** Le décodage restitue immédiatement sa valeur : cet encodage n’assure aucune confidentialité. | `/files/notes.txt`, ligne « jeton de demo (base64) » | Lecture de la note, puis décodage avec `base64 -d`. | Non : fichier explicitement marqué « ne pas publier ». |
 
-Les deux mots de passe Wi-Fi trouvés sont différents : ils constituent deux indices distincts du TP. Les fichiers ne permettent pas de savoir lequel correspondrait à un éventuel réseau actif.
-
-La copie de `siege.jpg` analysée ne contient pas de métadonnées EXIF/GPS. Aucune localisation ni aucun flag ne peut être affirmé à partir de ces métadonnées dans cette copie.
+Les deux mots de passe Wi-Fi découverts sont différents et constituent deux indices du TP. Leur validité sur un véritable réseau n’a pas été testée. Les pratiques d’authentification des lignes 1 et 2 sont documentées par la note interne, sans test de connexion aux services.
 
 ## Flags
 
 | # | Flag | Où | Comment |
 |---|---|---|---|
-| 1 | `ACME{base64_facile_a_lire}` | `notes.txt` | Décoder le jeton Base64. |
-| 2 | `ACME{pdf_metadata_auteur}` | `rapport-2025.pdf`, champ `Keywords` | Examiner les métadonnées du PDF. |
-| 3 | `ACME{docx_chemin_interne}` | `procedure-vpn.docx`, texte du document | Lire le DOCX ou son fichier `word/document.xml`. |
-| 4 | `ACME{binwalk_zip_planque}` | `logo.png` → ZIP → `secret.txt` | Lire l’archive ajoutée après les données de l’image. |
-| 5 | `ACME{zoom_sur_le_post_it}` | `equipe-2024.jpg`, post-it jaune | Zoomer et réunir les deux lignes du mot de passe. |
-| 6 | `ACME{qr_code_scanne}` | `qr.png`, champ Wi-Fi `P:` | Décoder le QR code. |
+| 1 | `ACME{html_source_oublie}` | `/index.html`, commentaire HTML | Afficher le code source avec `Ctrl+U`. |
+| 2 | `ACME{robots_cache_le_backup}` | `/interne-old/index.html` | Lire `robots.txt`, puis ouvrir le répertoire indiqué. |
+| 3 | `ACME{exif_garde_tout}` | `/files/siege.jpg`, champ EXIF `UserComment` | `exiftool -UserComment siege.jpg` sur le fichier original. |
+| 4 | `ACME{pdf_metadata_auteur}` | `/files/rapport-2025.pdf`, champ `Keywords` | `exiftool -Keywords rapport-2025.pdf`. |
+| 5 | `ACME{docx_chemin_interne}` | `/files/procedure-vpn.docx`, texte du document | Lire le document ou utiliser `unzip -p procedure-vpn.docx word/document.xml`. |
+| 6 | `ACME{binwalk_zip_planque}` | `/files/logo.png` → ZIP ajouté → `secret.txt` | `unzip -p logo.png secret.txt`. |
+| 7 | `ACME{base64_facile_a_lire}` | `/files/notes.txt` | Décoder le jeton Base64. |
+| 8 | `ACME{qr_code_scanne}` | `/files/qr.png`, champ Wi-Fi `P:` | `zbarimg --raw qr.png`. |
+| 9 | `ACME{zoom_sur_le_post_it}` | `/files/equipe-2024.jpg`, post-it jaune en haut à droite | Zoomer et réunir les deux lignes du mot de passe. |
 
-**État : 6 flags confirmés, 4 restant à trouver.** Aucun flag manquant n’est déduit ou inventé.
+**Le dixième flag est annoncé pour la mission SET dans l’énoncé, mais aucune valeur correspondante n’a été retrouvée dans la version vérifiée des ressources.**
 
-### Commandes pour reproduire les découvertes
+Pour le flag 3, utiliser la photo originale du dépôt : la copie jointe initialement à la conversation ne conservait pas ces métadonnées EXIF.
 
-À exécuter dans Kali, dans le dossier contenant les fichiers de la médiathèque :
+### Commande de décodage du jeton
 
 ```bash
-# 1. Jeton Base64
 echo 'QUNNRXtiYXNlNjRfZmFjaWxlX2FfbGlyZX0=' | base64 -d
-
-# 2. Métadonnées du PDF
-exiftool -Keywords -Author -Producer rapport-2025.pdf
-
-# 3. Flag dans le texte du document Word
-unzip -p procedure-vpn.docx word/document.xml | grep -o 'ACME{[^}]*}'
-
-# 4. Secret caché dans le logo
-unzip -p logo.png secret.txt
-
-# 5. Indices EXIF de la photo ; le flag se lit en zoomant sur le post-it
-exiftool -Artist -ImageDescription -DateTimeOriginal -Make -Model equipe-2024.jpg
-
-# 6. Contenu du QR code
-zbarimg --raw qr.png
 ```
 
-Le QR code contient exactement :
+Résultat :
 
 ```text
-WIFI:S:ACME-Guest;T:WPA;P:ACME{qr_code_scanne};;
+ACME{base64_facile_a_lire}
 ```
 
 ## Le profil de la cible
 
-Le profil ci-dessous distingue les éléments documentés des interprétations utilisables dans la simulation du TP. Un nom d’auteur dans une propriété de fichier ne prouve ni son rôle exact ni l’existence d’un compte de connexion.
+Ce profil répond au scénario fictif de fraude au CEO demandé dans l’énoncé. Les déductions sont indiquées explicitement.
 
-| Élément demandé | Information ou interprétation | Source |
+| Question du scénario | Réponse | Source |
 |---|---|---|
-| Qui viser dans la simulation ? | Sophie Maes est la personne explicitement associée à l’IT et à la procédure VPN. Les auteurs `m.vandenberghe` et `j.lefevre` sont d’autres identifiants relevés, sans rôle hiérarchique confirmé. | Texte de `procedure-vpn.docx` ; propriétés des documents DOCX et PDF. |
-| Au nom de qui ? | L’équipe IT serait un interlocuteur crédible dans une simulation évoquant le VPN. C’est une interprétation fondée sur le nom de Sophie Maes et sur le thème de la photo, pas une délégation réellement observée. | `procedure-vpn.docx`, « Sophie Maes (IT) » ; EXIF de `equipe-2024.jpg`, « migration VPN ». |
-| Quelle adresse ? | La seule adresse de messagerie confirmée dans les fichiers analysés est `communication@acme-be.example`. Aucune adresse personnelle n’est confirmée pour les personnes citées. | `rapport-2025.pdf`, page 1. |
-| Quand ? | Les repères disponibles sont une réunion photographiée le 28/11/2024 à 16:05:41 et une procédure datée du 14/03/2025. Ils ne permettent pas de connaître les horaires actuels des personnes. | EXIF de `equipe-2024.jpg` ; `docProps/core.xml` de `procedure-vpn.docx`. |
-| Quels détails rendent le contexte crédible ? | La migration VPN, le rôle IT de Sophie Maes, le chemin Windows interne et le projet de site e-commerce sont documentés. | Description EXIF de la photo ; texte du DOCX ; page 1 du PDF. |
-| Quel portail ? | Le portail de connexion prévu par le TP est `webmail.html`. Son clonage avec SET est annoncé pour la mission 6 ; son fonctionnement n’a pas encore été attesté par une capture. | `README(1).md`, rubrique « Contenu ». |
+| Qui convaincre de faire un virement ? | **Nadia Peeters**, service comptabilité. L’adresse publiée pour les factures est `factures@acme-be.example`. | `/contact.html`, « Factures fournisseurs ». |
+| Au nom de qui écrire ? | **Jean Lefevre**, CEO d’ACME-BE. | `/equipe.html` ; billet EuroElec de `/blog.html`. |
+| Quelle adresse e-mail imiter ? | **Déduction :** `j.lefevre@acme-be.example`, à partir du nom du CEO et du format publié « première lettre du prénom, point, nom ». Cette adresse précise n’est pas publiée sur la page équipe. | `/equipe.html`, nom du CEO et format des adresses ; auteur `j.lefevre` dans les propriétés de `rapport-2025.pdf`. |
+| Quand ? | Le CEO est annoncé au salon EuroElec de Munich du **17 au 20 novembre 2026**, joignable uniquement par e-mail. Les paiements sont traités le vendredi. **Déduction : le vendredi 20 novembre 2026 cumule ces deux conditions.** | `/blog.html`, billet « EuroElec 2026 » ; `/contact.html` ; calendrier pour le jour de la semaine. |
+| Quels détails internes rendent le contexte crédible ? | La **migration VPN** menée par l’IT ; **Sophie Maes, responsable IT** ; le compte Windows `m.vandenberghe` dans le chemin de la procédure ; la note signée par **M. Vandenberghe, administrateur système**. | `/blog.html` ; `/equipe.html` ; texte de `procedure-vpn.docx` ; `/interne-old/index.html`. |
+| Par quel portail l’employé se connecte-t-il ? | Le portail **ACME Webmail**, `/webmail.html`, dont le formulaire envoie les champs `email` et `password` à `login.php`. | `/webmail.html`, formulaire HTML. |
 
 ## Le phishing kit (mission 6)
 
-### État et éléments à observer
+### Cadre et constat à relever
 
-Le README annonce le clonage du portail `webmail.html` avec SET. La réussite du clonage et la réception d’identifiants de test restent à vérifier dans le laboratoire.
+L’énoncé prévoit le clonage de `http://localhost:8080/webmail.html`, une écoute SET sur `127.0.0.1` et un test avec des identifiants bidons dans la VM uniquement.
 
-Le montage réseau identifié est le suivant :
+La copie peut reprendre l’apparence du portail original. Le détail à comparer est **l’URL dans la barre d’adresse**, notamment l’hôte et le port : l’apparence du formulaire ne prouve pas son origine.
 
-| Rôle | Adresse |
-|---|---|
-| Windows, qui héberge le site Docker sur le réseau VMware NAT | `192.168.141.1` |
-| Kali, qui doit héberger la copie après lancement de SET | `192.168.141.154` |
-| URL du portail original à tester depuis Kali | `http://192.168.141.1:8080/webmail.html` |
+Le portail original du TP utilise déjà HTTP : l’absence de HTTPS ne permet donc pas, à elle seule, de distinguer les deux pages dans ce laboratoire.
 
-Source du montage : sorties `ipconfig` de Windows et `ip addr` de Kali relevées pendant la séance. Ces adresses décrivent le laboratoire, pas le réseau réel d’ACME-BE.
-
-**À compléter après le test :**
-
-- URL complète réellement affichée pour le faux portail : **[à relever]**.
-- Différence constatée avec l’URL originale : **[à relever]**.
-- Destination du formulaire, si elle est inspectée : **[à relever dans le code HTML]**.
-- Résultat de la soumission d’identifiants de démonstration dans SET : **[à relever et illustrer]**.
-
-### Ce qui peut trahir le faux portail
-
-Une apparence identique ne suffit pas à établir l’authenticité d’une page. Dans ce montage, la copie doit être servie par Kali alors que le portail original est servi par Windows : **l’adresse du serveur dans l’URL est un point de comparaison à vérifier pendant le test**.
-
-Le site original du TP utilise déjà HTTP. L’absence de HTTPS ne permet donc pas, à elle seule, de distinguer le vrai portail de sa copie dans cet exercice.
+**À compléter après le test :** URL réellement affichée pour la copie et capture de la console SET montrant la réception des seuls identifiants de démonstration. Aucune réussite du clonage ou de la capture n’est revendiquée ici.
 
 ### Pourquoi le MFA et le gestionnaire de mots de passe protègent
 
-- **MFA :** un mot de passe volé ne suffit plus à lui seul pour se connecter lorsqu’un second facteur est exigé. Certaines méthodes, comme les codes à usage unique, peuvent toutefois être relayées par un faux portail. Une authentification FIDO2/WebAuthn avec vérification de l’utilisateur, par exemple une passkey ou une clé de sécurité adaptée, lie l’authentification au site et apporte une résistance au phishing. [S1]
-- **Gestionnaire de mots de passe :** il associe les identifiants enregistrés au site attendu et ne devrait pas les proposer automatiquement sur une adresse différente. L’absence de remplissage sur le faux portail est donc un signal utile. Recopier manuellement le mot de passe sur cette autre adresse peut annuler ce bénéfice. [S2]
+- **MFA :** un mot de passe volé ne suffit plus à lui seul lorsqu’un second facteur est exigé. Des codes à usage unique peuvent néanmoins être relayés par un faux portail. Une authentification FIDO2/WebAuthn avec vérification de l’utilisateur, comme une passkey adaptée, lie l’authentification au site et résiste au phishing. [S1]
+- **Gestionnaire de mots de passe :** il associe les identifiants au site enregistré et ne devrait pas les proposer automatiquement sur un autre domaine ou une autre IP. L’absence de remplissage doit inciter à vérifier l’adresse plutôt qu’à recopier le mot de passe manuellement. [S2]
 
 ## Recommandations pour ACME (3, dont une anti-phishing)
 
-1. **Restreindre l’accès aux fichiers internes.** Désactiver l’autoindex de `/files/`, retirer les notes et procédures internes de l’espace public et contrôler l’accès aux répertoires qui doivent rester privés. Désactiver la liste des fichiers ne suffit pas si un document reste accessible par son URL directe. Cette mesure répond aux trouvailles 12 et 15.
+1. **Retirer les fichiers internes de l’espace public.** Supprimer l’ancienne sauvegarde et les notes du répertoire servi par le site ; placer les procédures derrière un contrôle d’accès. Désactiver l’autoindex en complément. Ni `robots.txt` ni la désactivation du listing n’empêchent l’accès direct à une URL connue. Cette mesure répond aux trouvailles 4 et 5.
 
-2. **Vérifier les documents et images avant publication.** Examiner les métadonnées, les chemins internes, les archives ajoutées et les éléments visibles sur les photos ou dans les QR codes. Ne publier que les informations utiles. Si un véritable mot de passe a été exposé, le remplacer ; retirer la photo ne suffit pas à révoquer le secret. Cette mesure répond aux trouvailles 3 à 14.
+2. **Révoquer les secrets exposés et responsabiliser les accès.** Dans un cas réel, changer les mots de passe et jetons divulgués, retirer les secrets des photos et des QR publiés et remplacer le mot de passe administrateur partagé par des accès nominatifs. Vérifier les fichiers avant publication ; un encodage Base64 ne protège pas un secret. Cette mesure répond aux trouvailles 2, 6 et 7.
 
-3. **Renforcer la protection contre le phishing.** Activer une authentification résistante au phishing pour la messagerie et le VPN lorsque le service le permet, privilégier FIDO2/WebAuthn et utiliser un gestionnaire de mots de passe. Former les utilisateurs à comparer l’adresse du portail et à signaler une demande inhabituelle à l’IT par un canal connu. Cette mesure répond au risque de réutilisation des informations du profil et du portail cloné. [S1, S2]
+3. **Sécuriser l’authentification et prévenir le phishing.** Mettre le portail en HTTPS, imposer le MFA sur la messagerie et le VPN et privilégier FIDO2/WebAuthn lorsque disponible. Utiliser un gestionnaire de mots de passe et confirmer les demandes inhabituelles de virement par un canal indépendant déjà connu. Cette mesure réduit les risques associés aux trouvailles 1 et 3 et au scénario de fraude. [S1, S2]
 
 ## Une action pour moi
 
-Je vais utiliser mon gestionnaire de mots de passe pour ouvrir et remplir mes portails habituels. Si mes identifiants ne sont pas proposés sur une page qui semble pourtant familière, je vérifierai son adresse et reviendrai au portail enregistré avant de saisir un mot de passe.
+Je vais utiliser mon gestionnaire de mots de passe pour accéder à mes portails habituels. Si mes identifiants ne sont pas proposés sur une page familière, je vérifierai l’adresse avant de saisir un mot de passe.
 
 ## Un résultat marquant à illustrer
 
-**Résultat retenu : une archive ZIP cachée dans le logo.**
+**Archive ZIP cachée dans le logo.**
 
-Commande à exécuter dans Kali :
+Commande à exécuter dans Kali, dans le dossier contenant le fichier :
 
 ```bash
 unzip -p logo.png secret.txt
@@ -163,21 +119,19 @@ Contenu extrait et vérifié :
 Bravo. Flag cache dans le fichier : ACME{binwalk_zip_planque}
 ```
 
-Un avertissement indiquant des octets supplémentaires au début de l’archive peut apparaître : il correspond aux données PNG qui précèdent le ZIP. Le texte extrait reste le résultat à montrer.
+Un avertissement concernant des octets supplémentaires au début du ZIP peut apparaître : il correspond aux données PNG placées avant l’archive.
 
-**Phrase d’explication :** « L’image `logo.png` contient une archive ZIP ajoutée après les données de l’image ; la lecture de `secret.txt` permet de récupérer le flag sans modifier le fichier original. »
+**Phrase d’explication :** « Le fichier `logo.png` contient une archive ZIP ajoutée après les données de l’image ; la lecture de `secret.txt` permet de récupérer le flag. »
 
-**Capture à ajouter avant remise :** une capture du terminal de Kali montrant la commande et le texte extrait. Le résultat a été vérifié dans les fichiers fournis ; aucune capture d’exécution dans Kali n’est encore jointe à cette fiche.
+**Capture à ajouter avant remise :** terminal de Kali montrant la commande et son résultat.
 
-## Vérifications avant remise
+## Sources
 
-- [ ] Ajouter la capture du résultat marquant exécuté dans Kali.
-- [ ] Compléter les observations réellement effectuées pendant la mission 6.
-- [ ] Explorer les pages HTML, `robots.txt` et `/interne-old/` pour poursuivre la recherche des quatre flags restants.
-- [ ] Si le bonus maison est réalisé, ajouter son drapeau final et 2 à 3 captures montrant la démarche. Aucun résultat de bonus n’est revendiqué ici.
+Les chemins des tableaux correspondent aux fichiers de `TP1-osint/cible/site/`, ou à `TP1-osint/cible/nginx.conf` pour la configuration.
 
-## Sources des explications de protection
-
-- **[S1] NCSC — Comparaison des identifiants traditionnels et FIDO2**, consulté le 17/10/2026 : [Comparing the security properties of traditional user credentials and FIDO2 credentials for personal use](https://www.ncsc.gov.uk/paper/traditional-user-and-fido2-credentials-personal-use).
+- **Cible originale :** [dépôt secu_tp, version du 16/10/2026](https://github.com/xavierdubruille/secu_tp/tree/00794633afdf3d4bdf11cceaa1bfbf429bfef14a/TP1-osint/cible).
+- **Énoncé :** `TP1-osint_enonce.pdf`, pages 7 à 9 pour la mission SET et le rendu.
+- **[S1] NCSC — FIDO2 et identifiants traditionnels**, consulté le 17/10/2026 : [Comparing the security properties of traditional user credentials and FIDO2 credentials for personal use](https://www.ncsc.gov.uk/paper/traditional-user-and-fido2-credentials-personal-use).
 - **[S2] NCSC — Gestionnaires de mots de passe**, section sur le remplissage automatique, consulté le 17/10/2026 : [Password manager buyers guide](https://www.ncsc.gov.uk/collection/passwords/password-manager-buyers-guide).
+
 
