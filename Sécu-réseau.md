@@ -160,6 +160,11 @@ Apres avoir suivi les étapes voici le résultat
 
 <img width="1846" height="720" alt="image" src="https://github.com/user-attachments/assets/5db38acd-0a3b-4eae-8210-2962d4d927b4" />
 
+<img width="712" height="156" alt="image" src="https://github.com/user-attachments/assets/a22f81a2-e6b0-4f04-9aaa-e03ba3743651" />
+
+
+<img width="675" height="480" alt="image" src="https://github.com/user-attachments/assets/b726ae6b-1c24-4e4e-a0b4-69539c0f8540" />
+
 
 ## Sources
 
