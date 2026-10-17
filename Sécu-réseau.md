@@ -1,4 +1,4 @@
-<img width="865" height="341" alt="image" src="https://github.com/user-attachments/assets/321c7a85-0d07-44a8-8d9b-07d0e1c5209e" />
+
 
 
 kit du parfait hackeur
@@ -44,6 +44,34 @@ Les deux mots de passe Wi-Fi découverts sont différents et constituent deux in
 | 7 | `ACME{base64_facile_a_lire}` | `/files/notes.txt` | Décoder le jeton Base64. |
 | 8 | `ACME{qr_code_scanne}` | `/files/qr.png`, champ Wi-Fi `P:` | `zbarimg --raw qr.png`. |
 | 9 | `ACME{zoom_sur_le_post_it}` | `/files/equipe-2024.jpg`, post-it jaune en haut à droite | Zoomer et réunir les deux lignes du mot de passe. |
+
+Quelques screenshots d'exemple
+
+format des mails :
+
+<img width="865" height="341" alt="image" src="https://github.com/user-attachments/assets/321c7a85-0d07-44a8-8d9b-07d0e1c5209e" />
+
+flag 1
+
+<img width="930" height="132" alt="image" src="https://github.com/user-attachments/assets/9b8c07f4-a271-4e22-a892-c0147e3c57c1" />
+
+
+flag 2
+
+flag 3
+
+<img width="1307" height="152" alt="image" src="https://github.com/user-attachments/assets/cdbcac19-c848-4c99-898e-1c82ef5c2a95" />
+
+flag 4
+
+
+
+flag 5
+
+<img width="678" height="265" alt="image" src="https://github.com/user-attachments/assets/987dd97c-4d8f-4c5a-87e1-707f03b1b9e9" />
+
+
+
 
 **Le dixième flag est annoncé pour la mission SET dans l’énoncé, mais aucune valeur correspondante n’a été retrouvée dans la version vérifiée des ressources.**
 
