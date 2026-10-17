@@ -153,6 +153,14 @@ Un avertissement concernant des octets supplémentaires au début du ZIP peut ap
 
 **Capture à ajouter avant remise :** terminal de Kali montrant la commande et son résultat.
 
+
+## Mission 6 — Le phishing kit : SET en labo isolé (25 min) ·flag 10
+
+Apres avoir suivi les étapes voici le résultat
+
+<img width="1846" height="720" alt="image" src="https://github.com/user-attachments/assets/5db38acd-0a3b-4eae-8210-2962d4d927b4" />
+
+
 ## Sources
 
 Les chemins des tableaux correspondent aux fichiers de `TP1-osint/cible/site/`, ou à `TP1-osint/cible/nginx.conf` pour la configuration.
