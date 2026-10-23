@@ -29,4 +29,10 @@ notre énoncé priment.
 * 1c — Comparer deux façons de scanner
 
 
+<img width="665" height="636" alt="image" src="https://github.com/user-attachments/assets/8a1ca5f6-dc2a-4095-8f72-17f9db508faf" />
 
+| Question | SYN : `-sS` | TCP connect : `-sT` |
+|---|---|---|
+| Ports trouvés dans ton test | 22 ouvert, 80 fermé | 22 ouvert, 80 fermé |
+| Privilèges nécessaires sur Kali | Oui, généralement avec `sudo`, pour fabriquer les paquets | Pas besoin de `sudo` : Nmap demande au système d’établir la connexion |
+| Établissement sur un port ouvert | Connexion commencée, puis interrompue avant sa finalisation | Connexion TCP complètement établie, puis fermée |
