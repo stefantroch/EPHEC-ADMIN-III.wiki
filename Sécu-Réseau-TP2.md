@@ -1,3 +1,14 @@
+# Mission 1 — Cartographier et justifier ses observations (~55 min)
+
+
+Base : Borck, week4 — Nmap Scanning & Scan Reporting, parties 1, 2, 3, 5 et 7. Nous utilisons les
+mêmes types de cibles ; l'attaquant est votre Kali, pas le conteneur du guide. Les adresses de
+notre énoncé priment.
+
+* 1a — Qui répond ?
+
+
+
 <img width="753" height="668" alt="image" src="https://github.com/user-attachments/assets/c88b393a-b4c4-40d8-bacc-89f8601c6979" />
 
 
@@ -6,3 +17,6 @@
 <img width="942" height="413" alt="image" src="https://github.com/user-attachments/assets/a3800d57-bd71-4586-be03-3b7cf4f76a13" />
 
 <img width="860" height="268" alt="image" src="https://github.com/user-attachments/assets/dde74edd-a2b8-4a04-aa5e-18248b819b6c" />
+
+
+<img width="830" height="386" alt="image" src="https://github.com/user-attachments/assets/d2335a61-ec13-4348-8315-4fe5ef76a2a2" />
