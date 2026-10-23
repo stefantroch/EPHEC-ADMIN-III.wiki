@@ -20,6 +20,8 @@ notre énoncé priment.
 
 
 
+
+
 <img width="860" height="268" alt="image" src="https://github.com/user-attachments/assets/dde74edd-a2b8-4a04-aa5e-18248b819b6c" />
 
 
@@ -39,3 +41,10 @@ notre énoncé priment.
 
 
 * 1d — Un script pour une question précise
+
+
+<img width="930" height="887" alt="image" src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" />
+
+
+# Mission 2 — Faire parler les services (~55 min)
+
