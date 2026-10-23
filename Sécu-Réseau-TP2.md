@@ -48,3 +48,6 @@ notre énoncé priment.
 
 # Mission 2 — Faire parler les services (~55 min)
 
+* 2a- SMB: Questce qui change avec un compte?
+
+<img width="1176" height="642" alt="image" src="https://github.com/user-attachments/assets/313fbf33-59b6-4c31-971e-d0c476224aa5" />
