@@ -36,3 +36,6 @@ notre énoncé priment.
 | Ports trouvés dans ton test | 22 ouvert, 80 fermé | 22 ouvert, 80 fermé |
 | Privilèges nécessaires sur Kali | Oui, généralement avec `sudo`, pour fabriquer les paquets | Pas besoin de `sudo` : Nmap demande au système d’établir la connexion |
 | Établissement sur un port ouvert | Connexion commencée, puis interrompue avant sa finalisation | Connexion TCP complètement établie, puis fermée |
+
+
+* 1d — Un script pour une question précise
