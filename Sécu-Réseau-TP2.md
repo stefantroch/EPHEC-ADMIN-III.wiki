@@ -51,3 +51,12 @@ notre énoncé priment.
 * 2a- SMB: Questce qui change avec un compte?
 
 <img width="1176" height="642" alt="image" src="https://github.com/user-attachments/assets/313fbf33-59b6-4c31-971e-d0c476224aa5" />
+
+<img width="828" height="511" alt="image" src="https://github.com/user-attachments/assets/c6631acc-66ad-4a6b-a2e6-de3d25412109" />
+
+
+2b — MySQL :inspection avec l'accès administrateur fourni
+
+
+<img width="1227" height="687" alt="image" src="https://github.com/user-attachments/assets/42d7fe34-eea3-4b72-bec6-b84a143e7356" />
+
