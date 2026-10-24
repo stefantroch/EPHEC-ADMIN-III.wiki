@@ -376,7 +376,7 @@ Cette note donne une piste à vérifier en 2b. La lecture de `staff_roster.txt` 
 ### 2b — MySQL : inspection avec l’accès administrateur fourni
 
 
-
+```bash
 MySQL [(none)]> show databases;
 +--------------------+
 | Database           |
@@ -387,8 +387,8 @@ MySQL [(none)]> show databases;
 | performance_schema |
 | sys                |
 +--------------------+
-
-
+```
+```bash
 MySQL [employees]> select * from employees;
 +----+--------------+------------------------+------------+-------------------------------+-----------------------+------------+                    
 | id | username     | full_name              | department | title                         | email                 | hire_date  |                    
@@ -400,11 +400,11 @@ MySQL [employees]> select * from employees;
 |  5 | ckent        | Clark Kent             | Editorial  | Staff Writer                  | ckent@enum.lab        | 2023-02-14 |
 +----+--------------+------------------------+------------+-------------------------------+-----------------------+------------+
 5 rows in set (0.001 sec)
-
+```
 Quel secret technique est stocké de façon lisible ?
 
 Admin et pw du compte sauvegarde. pwd stocké en clair.
-
+```bash
 MySQL [employees]> select * from system_config;
 +----------------+------------------------+
 | cfg_key        | cfg_value              |
@@ -415,10 +415,10 @@ MySQL [employees]> select * from system_config;
 | helpdesk_phone | +1-555-0144            |
 | smtp_relay     | smtp.internal.enum.lab |
 +----------------+------------------------+
-
+```
 Quelle donnée métier est sensible ?  
 la table des salaires 
-
+```bash
 MySQL [employees]> select * from salaries;
 +----+-------------+---------------+--------------------------+--------------+
 | id | employee_id | annual_salary | bank_account             | confidential |
@@ -429,7 +429,7 @@ MySQL [employees]> select * from salaries;
 |  4 |           4 |     240000.00 | GB29-NWBK-6016-1331-0001 |            1 |
 |  5 |           5 |      47000.00 | GB29-NWBK-6016-1331-5590 |            1 |
 +----+-------------+---------------+--------------------------+--------------+
-
+```
 Quel est le lien avec le compte mentionné dans SMB ?
 
 Dans le fichier staff_roster.txt du partage SMB staff, nous avions découvert que le compte adminservice était utilisé pour les sauvegardes nocturnes.
@@ -474,15 +474,33 @@ Quelle information aiderait à préparer une attaque ?
 
 deux constats argumentés et le profil SNMP
 
-Observation et preuve : snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1 permet de lire le profil système présenté dans le tableau.
 
-Condition d'acces : Via Kali et via le secret partagé public
+| Titre | Observations |
+| --- | --- |
+| Observation et preuve (commande, fichier de sortie ou paquet) | `snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1` permet de lire le profil système présenté dans le tableau |
+| Condition d'accès (invité, compte fourni, secret partagé, test de vulnérabilité) | Via Kali et via le secret partagé public |
+| Risque / information réellement accessible | aucuns critique, présence d'informations sur le matériel & sur son empalcement. |
+| Ce que la preuve ne démontre pas | La présence de failles ou de potentielles attaques réalisées. |
+| Protection proposée et vérification attendue (y compris l'usage légitime) | Chiffrer, changer le protocole, restreindre acces |
 
-Risque reellement démontré : aucuns critique, présence d'informations sur le matériel & sur son empalcement.
+| Titre | Observations |
+| --- | --- |
+| Observation et preuve (commande, fichier de sortie ou paquet) | l'acces a des données sensibles dans public policy |
+| Condition d'accès (invité, compte fourni, secret partagé, test de vulnérabilité) | guest/ acces public |
+| Risque / information réellement accessible | informations sensible sur des pratiques de l'entreprise |
+| Ce que la preuve ne démontre pas |  |
+| Protection proposée et vérification attendue (y compris l'usage légitime) | Déplacer ces infos dans des niveaux de sécurités supérieurs |
 
-Limites  : 
-
-Protection protégée : Limiter l'acces a ce genre d'info ( les sortir du circuit public) données en chiffré?
+Quelles corrections apporter sans empêcher les accès légitimes ?
 
 
-Vérification attendue apres protection : doonnées chiffrées ? acces refusé ?
+Deplacer les données sensibles de public vers staff par exemple.
+Mettre a jour certains protocoles SNMTPv2 vers v3.
+chiffrer les mots de passe et les stocker dans des endroits plus appropriés.
+
+Recoupement des informations SMB et MySQL
+
+On a pu observer une pratique en matiere de back up de l'entreprise et trouver le pwd et l'user qui en est responsable. Aucun faile pour le moment, mais c'est clairmenet un risque sur les protocoles et les templates que l'entreprise reproduit pe ailleurs ( le style du mdp etc).
+
+### 2d — Capturer puis expliquer une trace (~25 min)
+
