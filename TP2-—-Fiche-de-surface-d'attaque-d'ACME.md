@@ -109,8 +109,10 @@ ici on utilise la commande :
 
 `nmap -sT -p22,80 172.21.0.11`
 
-
-
+| Commande | Explication | Utilisation |
+|---|---|---|
+| `-sS` | Scan TCP SYN : sur un port ouvert, interrompt l'établissement avant le dernier ACK. Nécessite des privilèges adaptés. | `sudo nmap -sS -p22,80 172.21.0.11` |
+| `-sT` | Scan TCP connect : établit complètement la connexion TCP, puis la ferme. Fonctionne sans privilèges particuliers. | `nmap -sT -p22,80 172.21.0.11` |
 
 
 
@@ -133,6 +135,14 @@ ici on utilise la commande :
 
 * **1d — Un script pour une question précise**
 
+`nmap -sC 172.21.0.10,11`
+`nmap -p6379 --script redis-info 172.21.0.13`
+
+| Commande | Explication | Utilisation |
+|---|---|---|
+| `-sC` | Exécute les scripts NSE de la sélection par défaut pour obtenir des informations complémentaires. | `nmap -sC 172.21.0.10,11` |
+| `--script redis-info` | Exécute un script NSE ciblé qui demande des informations au service Redis. | `nmap -p6379 --script redis-info 172.21.0.13` |
+
 
 
 <img width="930" height="887" alt="image" src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" />
@@ -147,67 +157,3 @@ ici on utilise la commande :
 <img width="828" height="511" alt="image" src="https://github.com/user-attachments/assets/c6631acc-66ad-4a6b-a2e6-de3d25412109" />
 
 
-* 1c — Comparer deux façons de scanner
-
-`sudo nmap -sS -p22,80 172.21.0.11`
-`nmap -sT -p22,80 172.21.0.11`
-
-
-| Commande | Explication | Utilisation |
-|---|---|---|
-| `-sS` | Scan TCP SYN : sur un port ouvert, interrompt l'établissement avant le dernier ACK. Nécessite des privilèges adaptés. | `sudo nmap -sS -p22,80 172.21.0.11` |
-| `-sT` | Scan TCP connect : établit complètement la connexion TCP, puis la ferme. Fonctionne sans privilèges particuliers. | `nmap -sT -p22,80 172.21.0.11` |
-
-
-<img width="665" height="636" alt="image" src="https://github.com/user-attachments/assets/8a1ca5f6-dc2a-4095-8f72-17f9db508faf" />
-
-| Question | SYN : `-sS` | TCP connect : `-sT` |
-|---|---|---|
-| Ports trouvés dans ton test | 22 ouvert, 80 fermé | 22 ouvert, 80 fermé |
-| Privilèges nécessaires sur Kali | Oui, généralement avec `sudo`, pour fabriquer les paquets | Pas besoin de `sudo` : Nmap demande au système d’établir la connexion |
-| Établissement sur un port ouvert | Connexion commencée, puis interrompue avant sa finalisation | Connexion TCP complètement établie, puis fermée |
-
-
-* 1d — Un script pour une question précise
-
-`nmap -sC 172.21.0.10,11`
-`nmap -p6379 --script redis-info 172.21.0.13`
-
-| Commande | Explication | Utilisation |
-|---|---|---|
-| `-sC` | Exécute les scripts NSE de la sélection par défaut pour obtenir des informations complémentaires. | `nmap -sC 172.21.0.10,11` |
-| `--script redis-info` | Exécute un script NSE ciblé qui demande des informations au service Redis. | `nmap -p6379 --script redis-info 172.21.0.13` |
-
-
-
-<img width="930" height="887" alt="image" src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" />
-
-
-
-
-
-## Constat 1
-
-- Observation et preuve (commande, fichier de sortie ou paquet) :
-- Condition d'accès (invité, compte fourni, secret partagé, test de vulnérabilité) :
-- Risque / information réellement accessible :
-- Ce que la preuve ne démontre pas :
-- Protection proposée et vérification attendue (y compris l'usage légitime) :
-
-## Constat 2
-
-- Observation et preuve :
-- Condition d'accès :
-- Risque / information réellement accessible :
-- Ce que la preuve ne démontre pas :
-- Protection proposée et vérification attendue :
-
-## Synthèse
-
-Que corriger en premier, et pourquoi ? (3 lignes maximum)
-
-## Traces conservées
-
-- Sorties Nmap :
-- PCAP et paquet commenté :
-- Preuve pour Moodle : capture + commande + une phrase.
