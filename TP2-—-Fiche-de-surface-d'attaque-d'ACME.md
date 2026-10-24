@@ -1,122 +1,201 @@
-# TP2 — Fiche de surface d'attaque d'ACME
+# TP2 — Fiche de surface d’attaque d’ACME
 
-Nom / identifiant  Stéfan Troch
+| Informations | Détails |
+|---|---|
+| **Nom / identifiant** | Stéfan Troch |
+| **Date** | 24 octobre 2026 |
+| **Position d’observation** | Kali, hôte des deux réseaux Docker du laboratoire |
+| **Périmètre de ces observations** | `172.21.0.0/24` et `172.22.0.0/24` |
+| **Avancement du document** | Mission 1 et partie 2a — SMB ; partie 2b à compléter |
 
-Date : 24-10-2026 
+## Sommaire
 
-Position d'observation : Kali, hôte des deux réseaux Docker du labo.
+- [Carte observée](#carte-observée)
+- [Mission 1 — Cartographier et justifier ses observations](#mission-1--cartographier-et-justifier-ses-observations)
+  - [1a — Qui répond ?](#1a--qui-répond-)
+  - [1b — Quels ports, quels services ?](#1b--quels-ports-quels-services-)
+  - [1c — Comparer deux façons de scanner](#1c--comparer-deux-façons-de-scanner)
+  - [1d — Un script pour une question précise](#1d--un-script-pour-une-question-précise)
+- [Constats issus de la mission 1](#constats-issus-de-la-mission-1)
+- [Mission 2 — Faire parler les services](#mission-2--faire-parler-les-services)
+  - [2a — SMB : qu’est-ce qui change avec un compte ?](#2a--smb--quest-ce-qui-change-avec-un-compte-)
+  - [2b — MySQL : inspection avec l’accès administrateur fourni](#2b--mysql--inspection-avec-laccès-administrateur-fourni)
+
+---
 
 ## Carte observée
 
-| IP | Ports et protocoles testés | Etat | Services / versions identifiées | Limites / vérifications restantes |
+Les sept cibles du laboratoire sont distinguées des passerelles `172.21.0.1` et `172.22.0.1`, qui sont des interfaces de Kali.
+
+Les versions ci-dessous sont celles annoncées par les services ou relevées dans les notes. Une version annoncée ne constitue pas, à elle seule, une preuve de vulnérabilité.
+
+| IP | Ports et protocoles testés | État observé | Services / versions identifiées | Limites / vérifications restantes |
 |---|---|---|---|---|
-| 171.21.0.10 | 80/TCP | Open | HTTP/Apache httpd 2.4.69 ((Unix)) | |
-| 171.21.0.11 | 22/TCP | Open | SSH/OpenSSH 8.9p1 Ubuntu 3ubuntu0.18 (Ubuntu Linux; protocol 2.0 | |
-| 171.21.0.13 | 6379/TCP | Open | redis/Redis key-value store 7.4.11 | |
-| 171.21.0.14 | ? | Open | ? | Alive mais aucuns ports ouverts |
-| 171.22.0.12 | 3306/TCP | Open | MySQL/ MySQL 8.0.43 | |
-| 171.22.0.13 | 139/445/TCP | Open | SMB/ netbios-ssn Samba smbd 4 | |
-| 171.22.0.14 | 161/UDP | Open | SNMP/ SNMPv1 server; SNMP Laboratories (formerly 'pysnmp') SNMPv3 server (public) | |
+| `172.21.0.10` | `80/tcp` ; scan des 1 000 ports TCP par défaut | `80/tcp open` | HTTP — Apache httpd **2.4.69** `((Unix))` | Les autres ports TCP et les ports UDP ne sont pas couverts par ce scan. |
+| `172.21.0.11` | `22/tcp`, `80/tcp` ; scan des 1 000 ports TCP par défaut | `22/tcp open` ; `80/tcp closed` | SSH — OpenSSH **8.9p1 Ubuntu 3ubuntu0.18** ; protocole 2.0 | Aucun accès authentifié ni test de vulnérabilité démontré. |
+| `172.21.0.13` | 1 000 ports TCP par défaut, puis `6379/tcp` ciblé | `6379/tcp open` ; aucun port ouvert dans le scan initial | Redis — **7.4.11** | Le scan ciblé révèle un service absent de la sélection initiale ; les autres ports restent à vérifier si nécessaire. |
+| `172.21.0.14` | 1 000 ports TCP par défaut | Hôte actif ; les 1 000 ports TCP testés sont fermés | Aucun service identifié dans cette sélection | Les autres ports TCP et les ports UDP n’ont pas été exclus. Le rôle de cette cible reste inconnu. |
+| `172.22.0.12` | `3306/tcp`, selon les notes | `open`, selon les notes | MySQL — **8.0.43**, selon les notes | Joindre une sortie ou une capture du scan LAN utilisant les bonnes adresses. |
+| `172.22.0.13` | `139/tcp`, `445/tcp`, selon les notes | `open`, selon les notes | SMB — Samba smbd **4** ; version complète non identifiée | Le fonctionnement de SMB est confirmé en 2a ; joindre la sortie du scan pour les ports et la version. |
+| `172.22.0.14` | `161/udp` ciblé | `161/udp open` | SNMP — agent identifié comme **SNMP Laboratories / pysnmp** ; SNMPv1 et SNMPv3 annoncés | Version logicielle exacte inconnue. Nmap mentionne `public` et le nom `enum-edge-router-01` ; les droits associés restent à examiner. |
 
+> **Limite d’observation :** Kali accède directement aux deux segments Docker. Ces résultats décrivent l’accessibilité depuis Kali ; ils ne démontrent pas une exposition depuis Internet.
 
+---
 
-Les passerelles `.1` sont des interfaces de Kali : les distinguer des sept cibles.
-Une version non identifiée ou une vulnérabilité non démontrée n'est pas à inventer.
+## Mission 1 — Cartographier et justifier ses observations
 
+**Durée indicative :** 55 minutes.  
+**Référence :** Borck, *week4 — Nmap Scanning & Scan Reporting*, parties 1, 2, 3, 5 et 7. Les adresses de l’énoncé du TP priment sur celles du guide.
 
-# Mission 1 — Cartographier et justifier ses observations (~55 min)
+### 1a — Qui répond ?
 
+**Objectif :** repérer les hôtes actifs et distinguer les sept cibles des interfaces de Kali.
 
-Base : Borck, week4 — Nmap Scanning & Scan Reporting, parties 1, 2, 3, 5 et 7. Nous utilisons les
-mêmes types de cibles ; l'attaquant est votre Kali, pas le conteneur du guide. Les adresses de
-notre énoncé priment.
+**Découverte du réseau DMZ avec les privilèges administrateur :**
 
-* **1a — Qui répond ?**
+```bash
+sudo nmap -sn 172.21.0.0/24
+```
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/f0760c43-b816-4740-b686-2694ac579be8" alt="Découverte du réseau 172.21.0.0/24 : quatre cibles et la passerelle Kali répondent." width="576" />
+</p>
 
-`sudo nmap -sn 172.21.0.0/24`
+*Capture 1 — Découverte des hôtes du réseau DMZ avec `sudo`.*
 
-<img width="576" height="303" alt="image" src="https://github.com/user-attachments/assets/f0760c43-b816-4740-b686-2694ac579be8" />
+**Autres traces de découverte disponibles, sans `sudo` :**
 
+```bash
+nmap -sn 172.21.0.0/24
+nmap -sn 172.22.0.0/24
+```
 
- `sudo nmap -sn 172.22.0.0/24`
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c88b393a-b4c4-40d8-bacc-89f8601c6979" alt="Découverte des deux réseaux Docker sans sudo : cinq adresses actives en DMZ et quatre en LAN, passerelles comprises." width="720" />
+</p>
 
- Selon l'analyse en dessous on peut observer qu'il détecte un certain nombre de hosts up ( le .1 est simplement le Gateway).
+*Capture 2 — La capture montre les deux commandes sans `sudo`. La commande prévue dans le TP pour le LAN est `sudo nmap -sn 172.22.0.0/24`.*
 
-| Commande | Explication | Utilisation |
+| Réseau | Cibles ACME qui répondent | Interface de Kali | Total d’adresses actives |
+|---|---|---|---|
+| DMZ — `172.21.0.0/24` | `172.21.0.10`, `172.21.0.11`, `172.21.0.13`, `172.21.0.14` | `172.21.0.1` | **5**, dont **4 cibles** |
+| LAN — `172.22.0.0/24` | `172.22.0.12`, `172.22.0.13`, `172.22.0.14` | `172.22.0.1` | **4**, dont **3 cibles** |
+
+**Analyse :** les deux réseaux contiennent donc sept cibles actives observées. La découverte d’un hôte ne permet pas encore de connaître son rôle : les services détectés en 1b permettront de formuler une hypothèse.
+
+| Élément | Explication | Utilisation |
 |---|---|---|
 | `nmap` | Envoie des sondes réseau et analyse les réponses pour découvrir des hôtes, ports et services. | `nmap 172.21.0.11` |
-| `sudo` | Exécute la commande avec les privilèges administrateur sur Kali. Ce n'est pas une option de Nmap. | `sudo nmap -sn 172.22.0.0/24` |
+| `sudo` | Exécute la commande avec les privilèges administrateur sur Kali. Ce n’est pas une option de Nmap. | `sudo nmap -sn 172.22.0.0/24` |
 | `-sn` | Effectue la découverte des hôtes, sans lancer ensuite de scan des ports. | `sudo nmap -sn 172.21.0.0/24` |
 
+### 1b — Quels ports, quels services ?
 
+**Objectif :** identifier les ports accessibles et tenter d’identifier les services et leurs versions.
 
-<img width="753" height="668" alt="image" src="https://github.com/user-attachments/assets/c88b393a-b4c4-40d8-bacc-89f8601c6979" />
+**Scan de la DMZ — commande à retenir :**
 
-* **1b — Quels ports, quels services ?**
+```bash
+nmap -sV -oN ~/tp2-traces/scan-dmz.txt 172.21.0.10,11,13,14
+```
 
-`nmap -sV -oN ~/tp2-traces/scan-dmz.txt 172.21.0.10,11,13,14`
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/8a7e79c3-0f6d-4018-9bfb-b2450097ea40" alt="Scan de services de la DMZ : Apache sur le port 80, OpenSSH sur le port 22 et aucun port ouvert dans la sélection initiale pour les deux autres cibles." width="800" />
+</p>
 
-<img width="837" height="842" alt="image" src="https://github.com/user-attachments/assets/8a7e79c3-0f6d-4018-9bfb-b2450097ea40" />
+*Capture 3 — La commande visible comprend aussi `172.21.0.12`. Cette adresse ne fait pas partie des sept cibles indiquées dans l’énoncé ; la commande ci-dessus reprend les quatre cibles DMZ attendues.*
 
-`nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.22.0.12,13,14`
+**Scan du LAN — commande à retenir :**
 
-<img width="942" height="413" alt="image" src="https://github.com/user-attachments/assets/a3800d57-bd71-4586-be03-3b7cf4f76a13" />
+```bash
+nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.22.0.12,13,14
+```
 
-| Commande | Explication | Utilisation |
+La carte reprend les relevés MySQL et SMB des notes. La capture suivante utilise toutefois le réseau DMZ : elle doit être remplacée ou complétée par une trace correspondant à la commande LAN ci-dessus.
+
+<details>
+<summary>Capture 4 conservée — erreur d’adresse dans le scan LAN</summary>
+
+La commande réellement visible dans cette capture est :
+
+```bash
+nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.21.0.12,13,14
+```
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/a3800d57-bd71-4586-be03-3b7cf4f76a13" alt="Ancien scan enregistré sous le nom scan-lan.txt mais visant des adresses 172.21.0.x : cette capture ne prouve pas le scan du LAN." width="800" />
+</p>
+
+*Le nom du fichier `scan-lan.txt` ne change pas les adresses visées : la commande scanne ici `172.21.0.x`.*
+
+</details>
+
+**Comprendre les options :**
+
+| Élément | Explication | Utilisation |
 |---|---|---|
-| `-sV` | Interroge les services pour tenter d'identifier leur protocole, leur logiciel et leur version. | `nmap -sV 172.22.0.12` |
+| `-sV` | Interroge les services pour tenter d’identifier leur protocole, leur logiciel et leur version. | `nmap -sV 172.22.0.12` |
 | `-oN FICHIER` | Enregistre les résultats dans un fichier texte lisible. Ils restent aussi affichés dans le terminal. | `nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.22.0.12,13,14` |
-| `-p-` | Sélectionne tous les ports de 1 à 65535 pour le protocole scanné ; TCP par défaut. | `nmap -p- 172.21.0.11` |
+| `-p-` | Sélectionne tous les ports de 1 à 65 535 pour le protocole scanné ; TCP par défaut. | `nmap -p- 172.21.0.11` |
+| `-p6379` | Sélectionne uniquement le port 6379. | `nmap -sV -p6379 172.21.0.13` |
 | `-sU` | Effectue un scan des ports UDP. | `sudo nmap -sU -sV -p161 172.22.0.14` |
 
+> **À retenir :** sans sélection particulière, Nmap teste les **1 000 ports TCP les plus courants**, et non les ports numérotés de 1 à 1 000. Un port supérieur à 1 000 peut donc appartenir à cette sélection. Un service absent du résultat peut aussi écouter sur un port qui n’a pas été testé.
 
-ici on a scanné que les 1000ers ports
+**Exemple de commande pour élargir le scan TCP — résultat non joint :**
 
+```bash
+nmap -sV -p- -oN ~/tp2-traces/scan-complet.txt 172.21.0.13
+```
 
+**Vérification ciblée de Redis sur le port 6379 :**
 
-`nmap -sV -p- -oN ~/tp2-traces/scan-complet.txt 172.21.0.13`
+```bash
+nmap -sV -p6379 -oN ~/tp2-traces/scan-redis.txt 172.21.0.13
+```
 
-par exemple `Redis` utilise le port `6379`
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/dde74edd-a2b8-4a04-aa5e-18248b819b6c" alt="Scan ciblé de Redis : le port 6379/tcp est ouvert et la version annoncée est Redis 7.4.11." width="800" />
+</p>
 
-`nmap -sV -p6379 -oN ~/tp2-traces/scan-redis.txt 172.21.0.13`
+*Capture 5 — Redis 7.4.11 répond sur `6379/tcp`. La capture utilise le nom de fichier `redis.txt` ; la commande ci-dessus harmonise ce nom avec `scan-redis.txt`.*
 
-<img width="860" height="268" alt="image" src="https://github.com/user-attachments/assets/dde74edd-a2b8-4a04-aa5e-18248b819b6c" />
+**Vérification ciblée de SNMP sur UDP 161 :**
 
-`sudo nmap -sU -sV -p161 172.22.0.14`
+```bash
+sudo nmap -sU -sV -p161 172.22.0.14
+```
 
-<img width="830" height="386" alt="image" src="https://github.com/user-attachments/assets/d2335a61-ec13-4348-8315-4fe5ef76a2a2" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d2335a61-ec13-4348-8315-4fe5ef76a2a2" alt="Scan UDP : 161/udp est ouvert, SNMP répond et le nom enum-edge-router-01 est annoncé." width="800" />
+</p>
 
+*Capture 6 — Service SNMP accessible sur `161/udp` ; nom annoncé : `enum-edge-router-01`.*
 
+**Hypothèses de rôle :** les services observés suggèrent un serveur web pour `172.21.0.10`, un service d’administration SSH pour `172.21.0.11`, une instance Redis pour `172.21.0.13`, une base MySQL pour `172.22.0.12` et un serveur de fichiers SMB pour `172.22.0.13`. Le nom `enum-edge-router-01` évoque un équipement réseau simulé pour `172.22.0.14`. Le rôle de `172.21.0.14` reste inconnu.
 
+### 1c — Comparer deux façons de scanner
 
+**Objectif :** comparer les méthodes SYN et TCP connect sur la même cible et les mêmes ports.
 
+```bash
+sudo nmap -sS -p22,80 172.21.0.11
+nmap -sT -p22,80 172.21.0.11
+```
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/8a1ca5f6-dc2a-4095-8f72-17f9db508faf" alt="Comparaison des scans SYN et TCP connect : les commandes correctement saisies indiquent 22/tcp ouvert et 80/tcp fermé." width="665" />
+</p>
 
+*Capture 7 — La commande intermédiaire contient `p22,80` sans tiret : Nmap le traite comme un nom de cible et lance le scan par défaut sur l’IP. La comparaison porte sur la première et la dernière commande, correctement saisies.*
 
-
-
-
-
-
-
-
-* **1c — Comparer deux façons de scanner**
-
-ici on utilise la commande : 
-
-`sudo nmap -sS -p22,80 172.21.0.11`
-
-`nmap -sT -p22,80 172.21.0.11`
-
-| Commande | Explication | Utilisation |
+| Option | Explication | Utilisation |
 |---|---|---|
-| `-sS` | Scan TCP SYN : sur un port ouvert, interrompt l'établissement avant le dernier ACK. Nécessite des privilèges adaptés. | `sudo nmap -sS -p22,80 172.21.0.11` |
+| `-sS` | Scan TCP SYN : sur un port ouvert, interrompt l’établissement avant le dernier ACK. Nécessite des privilèges adaptés. | `sudo nmap -sS -p22,80 172.21.0.11` |
 | `-sT` | Scan TCP connect : établit complètement la connexion TCP, puis la ferme. Fonctionne sans privilèges particuliers. | `nmap -sT -p22,80 172.21.0.11` |
 
-
-
-<img width="665" height="636" alt="image" src="https://github.com/user-attachments/assets/8a1ca5f6-dc2a-4095-8f72-17f9db508faf" />
+**Déroulement sur un port ouvert :**
 
 | Étape | Scan SYN `-sS` | Scan TCP connect `-sT` |
 |---|---|---|
@@ -125,96 +204,285 @@ ici on utilise la commande :
 | 3. Kali réagit | Envoi d’un **RST** pour interrompre la tentative | Envoi d’un **ACK** : la connexion est établie |
 | Ensuite | L’établissement reste incomplet | Nmap ferme rapidement la connexion |
 
-- **Ports trouvés :** les deux scans donnent les mêmes résultats dans ce test : le port 22/tcp est ouvert et le port 80/tcp est fermé.
-- **Privilèges :** le scan SYN (`-sS`) nécessite des privilèges permettant de fabriquer les paquets, obtenus ici avec `sudo`. Le scan TCP connect (`-sT`) utilise les fonctions normales du système et fonctionne sans privilèges particuliers.
-- **Établissement de la connexion :** le scan SYN reçoit un SYN/ACK puis interrompt la tentative avec un RST. Le scan TCP connect termine l’établissement avec un ACK, puis ferme la connexion.
-- **Traces :** l’absence de logs applicatifs ne prouve pas l’absence de trafic réseau. Les paquets peuvent être observés par une capture, un pare-feu ou un IDS. Cela ne démontre toutefois pas qu’une alerte a effectivement été déclenchée.
+**Réponses aux questions :**
 
-* **1d — Un script pour une question précise**
+- **Les ports trouvés changent-ils ?** Les deux scans donnent les mêmes résultats dans ce test : `22/tcp open` et `80/tcp closed`.
+- **Lequel nécessite des privilèges ?** Le scan SYN utilise des privilèges permettant de fabriquer les paquets, obtenus ici avec `sudo`. Le scan TCP connect utilise les fonctions normales du système.
+- **Qu’est-ce qui change dans l’établissement de la connexion ?** Le scan SYN interrompt la tentative avec un RST après le SYN/ACK. Le scan TCP connect termine l’établissement avec un ACK, puis ferme la connexion.
+- **L’absence de logs applicatifs signifie-t-elle que le réseau n’a rien vu ?** Non. Les paquets peuvent être observés dans une capture ou par un pare-feu ou un IDS. Ces scans ne démontrent toutefois pas qu’une alerte a effectivement été déclenchée.
 
-`nmap -sC 172.21.0.10,11`
-`nmap -p6379 --script redis-info 172.21.0.13`
+### 1d — Un script pour une question précise
 
-| Commande | Explication | Utilisation |
+**Objectif :** obtenir une information complémentaire avec NSE et préciser ce qu’elle permet de conclure.
+
+```bash
+nmap -sC 172.21.0.10,11
+nmap -p6379 --script redis-info 172.21.0.13
+```
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" alt="Résultats NSE : méthode HTTP TRACE signalée, clés publiques SSH et informations Redis dont le rôle master." width="860" />
+</p>
+
+*Capture 8 — Résultats des scripts NSE par défaut, puis du script ciblé `redis-info`.*
+
+| Élément | Explication | Utilisation |
 |---|---|---|
 | `-sC` | Exécute les scripts NSE de la sélection par défaut pour obtenir des informations complémentaires. | `nmap -sC 172.21.0.10,11` |
 | `--script redis-info` | Exécute un script NSE ciblé qui demande des informations au service Redis. | `nmap -p6379 --script redis-info 172.21.0.13` |
 
+**Information nouvelle retenue :** le script `redis-info` affiche `Role: master` pour `172.21.0.13`.
 
+- **Utilité :** comprendre le rôle annoncé par cette instance dans une éventuelle organisation de réplication Redis.
+- **Nature :** information de configuration. La version `7.4.11` est également affichée, mais elle était déjà connue grâce à `-sV`.
+- **Limite :** ce résultat ne prouve ni un accès en écriture aux données, ni une prise de contrôle, ni une vulnérabilité exploitée.
 
-<img width="930" height="887" alt="image" src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" />
+Le script HTTP signale aussi `TRACE` parmi les méthodes potentiellement risquées. Cette indication décrit une configuration à examiner ; aucune exploitation de cette méthode n’est démontrée ici.
 
+---
 
-## Constat 1 — Port TCP 22 accessible depuis Kali
+## Constats issus de la mission 1
 
-- **Observation et preuve :** les commandes `sudo nmap -sS -p22,80 172.21.0.11` et `nmap -sT -p22,80 172.21.0.11` indiquent toutes les deux `22/tcp open` et `80/tcp closed`. Le port 22 est étiqueté `ssh` par Nmap ; le logiciel et sa version restent à confirmer.
+### Constat 1 — Port TCP 22 accessible depuis Kali
+
+- **Observation et preuve :** les commandes `sudo nmap -sS -p22,80 172.21.0.11` et `nmap -sT -p22,80 172.21.0.11` indiquent toutes deux `22/tcp open` et `80/tcp closed` — capture 7. Le scan `-sV` de la capture 3 annonce **OpenSSH 8.9p1 Ubuntu 3ubuntu0.18**.
 - **Condition d’accès :** accès réseau depuis Kali au segment `172.21.0.0/24`, sans fournir d’identifiants applicatifs. Les privilèges obtenus avec `sudo` concernent uniquement Kali.
-- **Risque / information réellement accessible :** un service, probablement SSH, accepte des connexions TCP depuis ce point d’observation. Cela révèle une interface potentielle d’administration à examiner.
+- **Risque / information réellement accessible :** un service SSH accepte des connexions TCP depuis ce point d’observation et révèle une version annoncée. Cela identifie une interface potentielle d’administration à examiner.
 - **Ce que la preuve ne démontre pas :** aucune authentification réussie, aucun accès invité, aucun shell et aucune vulnérabilité ne sont démontrés. L’accessibilité depuis Internet n’a pas été testée.
-- **Protection proposée et vérification attendue :** si ce service sert à l’administration, réserver son accès aux postes d’administration autorisés par filtrage réseau. Vérifier qu’un poste non autorisé ne peut plus ouvrir la connexion, tout en conservant une connexion SSH fonctionnelle pour un administrateur légitime.
+- **Protection proposée et vérification attendue, y compris l’usage légitime :** si ce service sert à l’administration, réserver son accès aux postes d’administration autorisés par filtrage réseau. Vérifier qu’un poste non autorisé ne peut plus ouvrir la connexion, tout en conservant une connexion SSH fonctionnelle pour un administrateur légitime.
 
-## Constat 2 — Service SNMP accessible sur UDP 161
+### Constat 2 — Service SNMP accessible sur UDP 161
 
-- **Observation et preuve :** la commande `sudo nmap -sU -sV -p161 172.22.0.14` indique `161/udp open snmp`. Nmap affiche également le nom annoncé `enum-edge-router-01`.
+- **Observation et preuve :** la commande `sudo nmap -sU -sV -p161 172.22.0.14` indique `161/udp open snmp` — capture 6. Nmap affiche également le nom annoncé `enum-edge-router-01`.
 - **Condition d’accès :** sondes de détection envoyées depuis Kali sur le segment interne. Aucun compte utilisateur n’est fourni à la commande ; la sortie Nmap mentionne `public`. Les droits associés à cet accès restent à examiner.
 - **Risque / information réellement accessible :** le service SNMP et un nom évoquant un équipement réseau sont identifiables. Ces renseignements facilitent la cartographie et orientent les vérifications suivantes.
 - **Ce que la preuve ne démontre pas :** aucune modification de configuration, aucun accès administrateur et aucune vulnérabilité exploitable ne sont démontrés. Le nom annoncé ne suffit pas à déterminer le matériel réel.
-- **Protection proposée et vérification attendue :** limiter l’accès à UDP 161 aux serveurs de supervision autorisés. Vérifier que les requêtes d’un poste non autorisé sont bloquées, tandis que la supervision légitime continue de fonctionner.
+- **Protection proposée et vérification attendue, y compris l’usage légitime :** limiter l’accès à UDP 161 aux serveurs de supervision autorisés. Vérifier que les requêtes d’un poste non autorisé sont bloquées, tandis que la supervision légitime continue de fonctionner.
 
-# Mission 2 — Faire parler les services (~55 min)
+---
 
-* 2a- SMB: Questce qui change avec un compte?
+## Mission 2 — Faire parler les services
 
-`smbclient -L //172.22.0.13 -U '%' -N`
+**Durée indicative :** 55 minutes.
 
-Quels partages existent ?
+### 2a — SMB : qu’est-ce qui change avec un compte ?
 
-  * `Public` :sensiblement des données pas critiques
-  * `Staff` : partage de fichiers en interne
-  * `IPC$` : Partage pour de la communication en interne
+**Objectif :** comparer les informations accessibles sans identifiants personnels avec celles accessibles à l’aide du compte fourni dans le TP.
 
-Lequel se lit en invité ?
-  
-  * Partage `public` n'a pas besoin d'etre authentifier
+#### Découvrir les partages
 
-Le fichier policy.txt révèle plusieurs informations internes :
+```bash
+smbclient -L //172.22.0.13 -U '%' -N
+```
 
-Les sauvegardes sont effectuées chaque nuit.
-Elles utilisent un compte de service nommé adminservice.
-Le service NOC peut être contacté à l'adresse noc@enum.lab.
-Le réseau interne est réservé aux usages professionnels autorisés.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/313fbf33-59b6-4c31-971e-d0c476224aa5" alt="Énumération SMB de public, staff et IPC$, suivie d’essais contenant des erreurs de syntaxe ou visant la passerelle 172.22.0.1." width="1000" />
+</p>
 
-Ces informations peuvent être utiles à un attaquant, notamment le nom du compte adminservice, qui pourrait servir de point de départ pour rechercher d'autres accès.
+*Capture 9 — La commande de liste visible comporte aussi `-c 'ls'`. La liste des partages est obtenue ; les essais suivants contiennent une syntaxe incomplète ou visent `172.22.0.1`, la passerelle Kali.*
 
-Cependant, aucun mot de passe ni accès non autorisé n'a été découvert à ce stade.
+| Partage | Type affiché | Interprétation |
+|---|---|---|
+| `public` | `Disk` | Partage de fichiers dont le contenu et les droits doivent être examinés. Son nom ne garantit pas que les données sont sans risque. |
+| `staff` | `Disk` | Partage de fichiers destiné au personnel ; les droits d’accès sont à tester. |
+| `IPC$` | `IPC` | Partage de communication entre processus, notamment utilisé pour des échanges et fonctions de gestion SMB. |
+
+**Analyse :** l’énumération révèle les noms des partages. La lecture de leurs fichiers doit être vérifiée séparément.
+
+L’erreur de reconnexion **SMB1** visible après la liste concerne la recherche de groupes de travail ; elle n’annule pas la liste de partages déjà obtenue.
+
+#### Tester la lecture dans le partage public
+
+```bash
+smbclient //172.22.0.13/public -U '%' -N -c 'ls; get policy.txt -'
+```
+
+Cette commande tente de lister les fichiers de `public`, puis de lire `policy.txt`. Le `-` final demande l’affichage du contenu dans le terminal.
+
+**Résultat consigné dans les notes :** le partage `public` est lisible sans identifiants personnels. Le fichier `policy.txt` indique :
+
+- que les sauvegardes sont effectuées chaque nuit ;
+- qu’elles utilisent un compte de service nommé `adminservice` ;
+- que le service NOC peut être contacté à l’adresse `noc@enum.lab` ;
+- que le réseau interne est réservé aux usages professionnels autorisés.
+
+Ces informations peuvent aider à comprendre l’organisation interne et à identifier un compte de service à examiner. Aucun mot de passe ni accès à un autre service n’est établi par cette lecture.
+
+*Trace à ajouter : la sortie de la commande correcte sur `172.22.0.13/public`. Les essais visant `172.22.0.1` dans la capture 9 ne prouvent pas cette lecture.*
+
+#### Tester staff sans compte personnel
+
+```bash
+smbclient //172.22.0.13/staff -U '%' -N -c 'ls'
+```
+
+**Résultat consigné dans les notes :** accès refusé au partage `staff` dans ces conditions.
+
+```text
+tree connect failed: NT_STATUS_ACCESS_DENIED
+```
+
+Ce refus concerne l’ouverture du partage. Il faut conserver la trace correspondant à la bonne cible `172.22.0.13`.
+
+#### Comparer avec le compte fourni
+
+```bash
+smbclient //172.22.0.13/staff -U 'jdoe%Summer2024!' -c 'ls; get staff_roster.txt -'
+```
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c6631acc-66ad-4a6b-a2e6-de3d25412109" alt="Lecture réussie de staff_roster.txt dans le partage staff avec le compte fourni jdoe : annuaire interne et notes sur les sauvegardes." width="800" />
+</p>
+
+*Capture 10 — La bonne cible `172.22.0.13` est utilisée. Le compte fourni `jdoe` permet de lister `staff` et de lire `staff_roster.txt`.*
+
+**Informations supplémentaires obtenues :**
+
+- un annuaire interne contenant des noms, identifiants, départements et adresses e-mail d’employés ;
+- l’identification du compte `adminservice` comme compte de sauvegarde ;
+- une note indiquant que le mot de passe de sauvegarde devrait être conservé dans le gestionnaire de mots de passe de l’équipe et ne devrait pas aussi se trouver dans la table MySQL `system_config`.
+
+Cette note donne une piste à vérifier en 2b. La lecture de `staff_roster.txt` ne démontre pas encore la présence du mot de passe dans MySQL.
+
+#### Comprendre les commandes SMB
+
+| Élément | Explication | Utilisation |
+|---|---|---|
+| `smbclient` | Client permettant d’interroger un serveur SMB et d’accéder à ses partages. | `smbclient -L //172.22.0.13 -U '%' -N` |
+| `-L` | Demande la liste des partages proposés par le serveur. | `smbclient -L //172.22.0.13 -U '%' -N` |
+| `//SERVEUR/PARTAGE` | Désigne le serveur et le partage auquel se connecter. | `//172.22.0.13/public` |
+| `-U '%'` | Fournit un nom d’utilisateur et un mot de passe vides ; le serveur décide de l’accès accordé. | `-U '%'` |
+| `-U 'UTILISATEUR%MOT_DE_PASSE'` | Fournit les identifiants du compte à utiliser. | `-U 'jdoe%Summer2024!'` |
+| `-N` | Supprime la demande de mot de passe ; cette option ne contourne pas les contrôles du serveur. | `-U '%' -N` |
+| `-c '…'` | Exécute les commandes SMB indiquées, séparées par des points-virgules, puis quitte. | `-c 'ls; get policy.txt -'` |
+| `ls` | Liste les fichiers du dossier distant courant. | `-c 'ls'` |
+| `get FICHIER -` | Lit le fichier distant et envoie son contenu vers la sortie standard du terminal. | `get policy.txt -` |
+
+#### Analyse de la différence d’accès
+
+| Opération | Sans identifiants personnels | Avec le compte fourni `jdoe` | Preuve disponible dans ce document |
+|---|---|---|---|
+| Lister les partages | Réussi | Non comparé ici | Capture 9 |
+| Lire `public/policy.txt` | Réussi selon les notes | Non comparé ici | Sortie ou capture correspondante à ajouter |
+| Ouvrir `staff` et lister son contenu | Refusé selon les notes | Réussi | Capture 10 pour `jdoe` ; trace du refus en invité à ajouter |
+| Lire `staff/staff_roster.txt` | Non démontré dans cet accès | Réussi | Capture 10 |
+
+**Quel compte de service apparaît dans les documents ?** Le compte `adminservice`, associé aux sauvegardes.
+
+**Un partage public est-il forcément un défaut ?** L’accès invité peut répondre à un besoin légitime. Le risque dépend des documents publiés, des droits accordés et des personnes pouvant atteindre le partage. Les informations internes doivent être évaluées avant publication.
+
+**Ce que la comparaison montre :** l’authentification présente une identité au serveur ; les autorisations déterminent ensuite les partages et fichiers accessibles. Un accès réussi avec le compte fourni démontre les droits de ce compte. Il ne suffit pas à démontrer une vulnérabilité ou des droits administrateur.
+
+### 2b — MySQL : inspection avec l’accès administrateur fourni
 
 
-  * Partage `Staff` nécéssite des credentials `NT_STATUS_ACCESS_DENIED`
 
-Qu'obtenez-vous de plus ?
-
-
-
-  * Un accès au partage `Staff` et aux documents `staff_roster.txt`
-  * Avec le compte `jdoe`, nous pouvons accéder au partage `staff`, qui était inaccessible en invité.
-
-Le fichier `staff_roster.txt` révèle :
-
-Un annuaire interne contenant les noms, identifiants, départements et adresses e-mail des employés.
-Des informations sur le fonctionnement des sauvegardes.
-Un avertissement concernant le stockage du mot de passe de sauvegarde dans la base MySQL.
+MySQL [(none)]> show databases;
++--------------------+
+| Database           |
++--------------------+
+| employees          |
+| information_schema |
+| mysql              |
+| performance_schema |
+| sys                |
++--------------------+
 
 
+MySQL [employees]> select * from employees;
++----+--------------+------------------------+------------+-------------------------------+-----------------------+------------+                    
+| id | username     | full_name              | department | title                         | email                 | hire_date  |                    
++----+--------------+------------------------+------------+-------------------------------+-----------------------+------------+                    
+|  1 | jdoe         | Jane Doe               | IT         | Network Engineer              | jdoe@enum.lab         | 2021-03-15 |
+|  2 | asmith       | Alex Smith             | Support    | Helpdesk Technician           | asmith@enum.lab       | 2022-07-01 |
+|  3 | adminservice | Backup Service Account | IT         | Automated Backup Account      | adminservice@enum.lab | 2020-01-10 |
+|  4 | mharrison    | Marcus Harrison        | Executive  | Chief Information Sec Officer | mharrison@enum.lab    | 2018-11-05 |
+|  5 | ckent        | Clark Kent             | Editorial  | Staff Writer                  | ckent@enum.lab        | 2023-02-14 |
++----+--------------+------------------------+------------+-------------------------------+-----------------------+------------+
+5 rows in set (0.001 sec)
 
-<img width="1176" height="642" alt="image" src="https://github.com/user-attachments/assets/313fbf33-59b6-4c31-971e-d0c476224aa5" />
+Quel secret technique est stocké de façon lisible ?
 
-<img width="828" height="511" alt="image" src="https://github.com/user-attachments/assets/c6631acc-66ad-4a6b-a2e6-de3d25412109" />
+Admin et pw du compte sauvegarde. pwd stocké en clair.
+
+MySQL [employees]> select * from system_config;
++----------------+------------------------+
+| cfg_key        | cfg_value              |
++----------------+------------------------+
+| admin_portal   | https://admin.enum.lab |
+| backup_pw      | BaK-2024-c0ld!         |
+| backup_user    | adminservice           |
+| helpdesk_phone | +1-555-0144            |
+| smtp_relay     | smtp.internal.enum.lab |
++----------------+------------------------+
+
+Quelle donnée métier est sensible ?  
+la table des salaires 
+
+MySQL [employees]> select * from salaries;
++----+-------------+---------------+--------------------------+--------------+
+| id | employee_id | annual_salary | bank_account             | confidential |
++----+-------------+---------------+--------------------------+--------------+
+|  1 |           1 |      98000.00 | GB29-NWBK-6016-1331-9268 |            1 |
+|  2 |           2 |      54000.00 | GB29-NWBK-6016-1331-4421 |            1 |
+|  3 |           3 |      61000.00 | GB29-NWBK-6016-1331-7788 |            1 |
+|  4 |           4 |     240000.00 | GB29-NWBK-6016-1331-0001 |            1 |
+|  5 |           5 |      47000.00 | GB29-NWBK-6016-1331-5590 |            1 |
++----+-------------+---------------+--------------------------+--------------+
+
+Quel est le lien avec le compte mentionné dans SMB ?
+
+Dans le fichier staff_roster.txt du partage SMB staff, nous avions découvert que le compte adminservice était utilisé pour les sauvegardes nocturnes.
+
+Le document précisait également que son mot de passe devait être conservé dans le gestionnaire de mots de passe de l'équipe et non dans la table system_config.
+
+Distinguez ce que vous avez prouvé et ce qui resterait à vérifier : vous n'avez pas testé ce secret sur un autre service.
+**Ce qu'on a prouvé :**
+
+- `Root` c'est fort. ça donne un acces partout (salaires, des données sensibles mal stockées)
+
+**Ce qui est a faire :**
+
+- tester le compte `adminservice ` et le pwd `BaK-2024-c0ld!`
+
+
+### 2c. NMP : le profil d'un équipement
+
+| Commande | Explication | Utilisation |
+|---|---|---|
 
 
 
+`snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1`
+`
 
-`smbclient //172.22.0.13/public -U '%' -N -c 'ls; get policy.txt -'`
+Information | Valeur |
+| -- | -- |
+| Modèle annoncé | Cisco ENUM-2901 |
+| Version logicielle | Cisco IOS 15.7(3)M3 |
+| Nom de l'équipement | enum-edge-router-01 |
+| Contact | noc@enum.lab |
+| Emplacement | HQ Datacenter - Rack 12 - Edge Rack |
+| Uptime annoncé | 79 jours, 5 h 25 min |
+| Community SNMP | public |
+
+Quelle information aiderait à préparer une attaque ? 
+
+ - Modele, version du device. On peut trouver des failles.
+ - Son emplacement et le contact.
+ -  
+
+deux constats argumentés et le profil SNMP
+
+Observation et preuve : snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1 permet de lire le profil système présenté dans le tableau.
+
+Condition d'acces : Via Kali et via le secret partagé public
+
+Risque reellement démontré : aucuns critique, présence d'informations sur le matériel & sur son empalcement.
+
+Limites  : 
+
+Protection protégée : Limiter l'acces a ce genre d'info ( les sortir du circuit public) données en chiffré?
 
 
-`smbclient //172.22.0.13/staff -U '%' -N -c 'ls'`
-
+Vérification attendue apres protection : doonnées chiffrées ? acces refusé ?
