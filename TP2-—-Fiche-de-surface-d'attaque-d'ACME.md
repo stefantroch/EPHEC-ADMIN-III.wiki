@@ -32,7 +32,7 @@ notre énoncé priment.
 * 1a — Qui répond ?
 
 
-´sudo nmap -sn 172.21.0.0/24´ & ´sudo nmap -sn 172.22.0.0/24´
+`sudo nmap -sn 172.21.0.0/24`& `sudo nmap -sn 172.22.0.0/24`
  Selon l'analyse en dessous on peut observer qu'il détecte un certain nombre de hosts up ( le .1 est simplement le Gateway).
 
 `nmap` est un outil qui va envoyer des sondes réseau et analyser les réponses.
