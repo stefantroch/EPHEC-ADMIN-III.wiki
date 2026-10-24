@@ -118,12 +118,6 @@ ici on utilise la commande :
 
 <img width="665" height="636" alt="image" src="https://github.com/user-attachments/assets/8a1ca5f6-dc2a-4095-8f72-17f9db508faf" />
 
-| Question | SYN : `-sS` | TCP connect : `-sT` |
-|---|---|---|
-| Ports trouvés dans ton test | 22 ouvert, 80 fermé | 22 ouvert, 80 fermé |
-| Privilèges nécessaires sur Kali | Oui, généralement avec `sudo`, pour fabriquer les paquets | Pas besoin de `sudo` : Nmap demande au système d’établir la connexion |
-| Établissement sur un port ouvert | Connexion commencée, puis interrompue avant sa finalisation | Connexion TCP complètement établie, puis fermée |
-
 | Étape | Scan SYN `-sS` | Scan TCP connect `-sT` |
 |---|---|---|
 | 1. Kali sollicite la cible | Envoi d’un **SYN** | Envoi d’un **SYN** |
@@ -131,7 +125,10 @@ ici on utilise la commande :
 | 3. Kali réagit | Envoi d’un **RST** pour interrompre la tentative | Envoi d’un **ACK** : la connexion est établie |
 | Ensuite | L’établissement reste incomplet | Nmap ferme rapidement la connexion |
 
-
+- **Ports trouvés :** les deux scans donnent les mêmes résultats dans ce test : le port 22/tcp est ouvert et le port 80/tcp est fermé.
+- **Privilèges :** le scan SYN (`-sS`) nécessite des privilèges permettant de fabriquer les paquets, obtenus ici avec `sudo`. Le scan TCP connect (`-sT`) utilise les fonctions normales du système et fonctionne sans privilèges particuliers.
+- **Établissement de la connexion :** le scan SYN reçoit un SYN/ACK puis interrompt la tentative avec un RST. Le scan TCP connect termine l’établissement avec un ACK, puis ferme la connexion.
+- **Traces :** l’absence de logs applicatifs ne prouve pas l’absence de trafic réseau. Les paquets peuvent être observés par une capture, un pare-feu ou un IDS. Cela ne démontre toutefois pas qu’une alerte a effectivement été déclenchée.
 
 * **1d — Un script pour une question précise**
 
@@ -148,12 +145,76 @@ ici on utilise la commande :
 <img width="930" height="887" alt="image" src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" />
 
 
+## Constat 1 — Port TCP 22 accessible depuis Kali
+
+- **Observation et preuve :** les commandes `sudo nmap -sS -p22,80 172.21.0.11` et `nmap -sT -p22,80 172.21.0.11` indiquent toutes les deux `22/tcp open` et `80/tcp closed`. Le port 22 est étiqueté `ssh` par Nmap ; le logiciel et sa version restent à confirmer.
+- **Condition d’accès :** accès réseau depuis Kali au segment `172.21.0.0/24`, sans fournir d’identifiants applicatifs. Les privilèges obtenus avec `sudo` concernent uniquement Kali.
+- **Risque / information réellement accessible :** un service, probablement SSH, accepte des connexions TCP depuis ce point d’observation. Cela révèle une interface potentielle d’administration à examiner.
+- **Ce que la preuve ne démontre pas :** aucune authentification réussie, aucun accès invité, aucun shell et aucune vulnérabilité ne sont démontrés. L’accessibilité depuis Internet n’a pas été testée.
+- **Protection proposée et vérification attendue :** si ce service sert à l’administration, réserver son accès aux postes d’administration autorisés par filtrage réseau. Vérifier qu’un poste non autorisé ne peut plus ouvrir la connexion, tout en conservant une connexion SSH fonctionnelle pour un administrateur légitime.
+
+## Constat 2 — Service SNMP accessible sur UDP 161
+
+- **Observation et preuve :** la commande `sudo nmap -sU -sV -p161 172.22.0.14` indique `161/udp open snmp`. Nmap affiche également le nom annoncé `enum-edge-router-01`.
+- **Condition d’accès :** sondes de détection envoyées depuis Kali sur le segment interne. Aucun compte utilisateur n’est fourni à la commande ; la sortie Nmap mentionne `public`. Les droits associés à cet accès restent à examiner.
+- **Risque / information réellement accessible :** le service SNMP et un nom évoquant un équipement réseau sont identifiables. Ces renseignements facilitent la cartographie et orientent les vérifications suivantes.
+- **Ce que la preuve ne démontre pas :** aucune modification de configuration, aucun accès administrateur et aucune vulnérabilité exploitable ne sont démontrés. Le nom annoncé ne suffit pas à déterminer le matériel réel.
+- **Protection proposée et vérification attendue :** limiter l’accès à UDP 161 aux serveurs de supervision autorisés. Vérifier que les requêtes d’un poste non autorisé sont bloquées, tandis que la supervision légitime continue de fonctionner.
+
 # Mission 2 — Faire parler les services (~55 min)
 
 * 2a- SMB: Questce qui change avec un compte?
+
+`smbclient -L //172.22.0.13 -U '%' -N`
+
+Quels partages existent ?
+
+  * `Public` :sensiblement des données pas critiques
+  * `Staff` : partage de fichiers en interne
+  * `IPC$` : Partage pour de la communication en interne
+
+Lequel se lit en invité ?
+  
+  * Partage `public` n'a pas besoin d'etre authentifier
+
+Le fichier policy.txt révèle plusieurs informations internes :
+
+Les sauvegardes sont effectuées chaque nuit.
+Elles utilisent un compte de service nommé adminservice.
+Le service NOC peut être contacté à l'adresse noc@enum.lab.
+Le réseau interne est réservé aux usages professionnels autorisés.
+
+Ces informations peuvent être utiles à un attaquant, notamment le nom du compte adminservice, qui pourrait servir de point de départ pour rechercher d'autres accès.
+
+Cependant, aucun mot de passe ni accès non autorisé n'a été découvert à ce stade.
+
+
+  * Partage `Staff` nécéssite des credentials `NT_STATUS_ACCESS_DENIED`
+
+Qu'obtenez-vous de plus ?
+
+
+
+  * Un accès au partage `Staff` et aux documents `staff_roster.txt`
+  * Avec le compte `jdoe`, nous pouvons accéder au partage `staff`, qui était inaccessible en invité.
+
+Le fichier `staff_roster.txt` révèle :
+
+Un annuaire interne contenant les noms, identifiants, départements et adresses e-mail des employés.
+Des informations sur le fonctionnement des sauvegardes.
+Un avertissement concernant le stockage du mot de passe de sauvegarde dans la base MySQL.
+
+
 
 <img width="1176" height="642" alt="image" src="https://github.com/user-attachments/assets/313fbf33-59b6-4c31-971e-d0c476224aa5" />
 
 <img width="828" height="511" alt="image" src="https://github.com/user-attachments/assets/c6631acc-66ad-4a6b-a2e6-de3d25412109" />
 
+
+
+
+`smbclient //172.22.0.13/public -U '%' -N -c 'ls; get policy.txt -'`
+
+
+`smbclient //172.22.0.13/staff -U '%' -N -c 'ls'`
 
