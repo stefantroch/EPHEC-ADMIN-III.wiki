@@ -524,4 +524,5 @@ acme-apache-cve  | 172.18.0.1 - - [26/Oct/2026:14:17:48 +0000] "GET /icons/.%2E/
                                                                                                                              
 
 ```
-## Mission 3 : Une version, une CVE, une preuve
+## Mission 4 — Extension : d'un vieux service à un shell
+
