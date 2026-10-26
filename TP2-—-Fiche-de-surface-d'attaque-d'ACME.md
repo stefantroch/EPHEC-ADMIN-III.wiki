@@ -1,12 +1,13 @@
 # TP2 — Fiche de surface d’attaque d’ACME
 
-| Informations | Détails |
-|---|---|
-| **Nom / identifiant** | Stéfan Troch |
-| **Date** | 24 octobre 2026 |
-| **Position d’observation** | Kali, hôte des deux réseaux Docker du laboratoire |
-| **Périmètre de ces observations** | `172.21.0.0/24` et `172.22.0.0/24` |
-| **Avancement du document** | Mission 1 et partie 2a — SMB ; partie 2b à compléter |
+ **Nom / identifiant** :  Stéfan Troch 
+
+ **Date** :  24 octobre 2026 
+
+ **Position d’observation** :  Kali, hôte des deux réseaux Docker du laboratoire 
+
+ **Périmètre de ces observations** :  `172.21.0.0/24` et `172.22.0.0/24` 
+
 
 
 
@@ -39,11 +40,7 @@ Les versions ci-dessous sont celles annoncées par les services ou relevées dan
 
 **Objectif :** repérer les hôtes actifs et distinguer les sept cibles des interfaces de Kali.
 
-**Découverte du réseau DMZ avec les privilèges administrateur :**
-
-```bash
-sudo nmap -sn 172.21.0.0/24
-```
+ Commande effectuée : `sudo nmap -sn 172.21.0.0/24`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/f0760c43-b816-4740-b686-2694ac579be8" alt="Découverte du réseau 172.21.0.0/24 : quatre cibles et la passerelle Kali répondent." width="576" />
@@ -51,12 +48,7 @@ sudo nmap -sn 172.21.0.0/24
 
 *Capture 1 — Découverte des hôtes du réseau DMZ avec `sudo`.*
 
-**Autres traces de découverte disponibles, sans `sudo` :**
-
-```bash
-nmap -sn 172.21.0.0/24
-nmap -sn 172.22.0.0/24
-```
+ Commande effectuée : `nmap -sn 172.21.0.0/24` & `nmap -sn 172.22.0.0/24`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/c88b393a-b4c4-40d8-bacc-89f8601c6979" alt="Découverte des deux réseaux Docker sans sudo : cinq adresses actives en DMZ et quatre en LAN, passerelles comprises." width="720" />
@@ -71,21 +63,17 @@ nmap -sn 172.22.0.0/24
 
 **Analyse :** les deux réseaux contiennent donc sept cibles actives observées. La découverte d’un hôte ne permet pas encore de connaître son rôle : les services détectés en 1b permettront de formuler une hypothèse.
 
-| Élément | Explication | Utilisation |
-|---|---|---|
-| `nmap` | Envoie des sondes réseau et analyse les réponses pour découvrir des hôtes, ports et services. | `nmap 172.21.0.11` |
-| `sudo` | Exécute la commande avec les privilèges administrateur sur Kali. Ce n’est pas une option de Nmap. | `sudo nmap -sn 172.22.0.0/24` |
-| `-sn` | Effectue la découverte des hôtes, sans lancer ensuite de scan des ports. | `sudo nmap -sn 172.21.0.0/24` |
+| Élément | Explication |
+|---|---|
+| `nmap` | Envoie des sondes réseau et analyse les réponses pour découvrir des hôtes, ports et services. |
+| `sudo` | Exécute la commande avec les privilèges administrateur sur Kali. Ce n’est pas une option de Nmap. | 
+| `-sn` | Effectue la découverte des hôtes, sans lancer ensuite de scan des ports. |
 
 ### 1b — Quels ports, quels services ?
 
 **Objectif :** identifier les ports accessibles et tenter d’identifier les services et leurs versions.
 
-**Scan de la DMZ — commande à retenir :**
-
-```bash
-nmap -sV -oN ~/tp2-traces/scan-dmz.txt 172.21.0.10,11,13,14
-```
+Commande effectuée : `nmap -sV -oN ~/tp2-traces/scan-dmz.txt 172.21.0.10,11,13,14`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/8a7e79c3-0f6d-4018-9bfb-b2450097ea40" alt="Scan de services de la DMZ : Apache sur le port 80, OpenSSH sur le port 22 et aucun port ouvert dans la sélection initiale pour les deux autres cibles." width="800" />
@@ -93,30 +81,11 @@ nmap -sV -oN ~/tp2-traces/scan-dmz.txt 172.21.0.10,11,13,14
 
 *Capture 3 — La commande visible comprend aussi `172.21.0.12`. Cette adresse ne fait pas partie des sept cibles indiquées dans l’énoncé ; la commande ci-dessus reprend les quatre cibles DMZ attendues.*
 
-**Scan du LAN — commande à retenir :**
-
-```bash
-nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.22.0.12,13,14
-```
-
-La carte reprend les relevés MySQL et SMB des notes. La capture suivante utilise toutefois le réseau DMZ : elle doit être remplacée ou complétée par une trace correspondant à la commande LAN ci-dessus.
-
-<details>
-<summary>Capture 4 conservée — erreur d’adresse dans le scan LAN</summary>
-
-La commande réellement visible dans cette capture est :
-
-```bash
-nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.21.0.12,13,14
-```
+Commande effectuée : `nmap -sV -oN ~/tp2-traces/scan-lan.txt 172.22.0.12,13,14` (screenshot portant sur le .21)
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/a3800d57-bd71-4586-be03-3b7cf4f76a13" alt="Ancien scan enregistré sous le nom scan-lan.txt mais visant des adresses 172.21.0.x : cette capture ne prouve pas le scan du LAN." width="800" />
 </p>
-
-*Le nom du fichier `scan-lan.txt` ne change pas les adresses visées : la commande scanne ici `172.21.0.x`.*
-
-</details>
 
 **Comprendre les options :**
 
@@ -138,9 +107,7 @@ nmap -sV -p- -oN ~/tp2-traces/scan-complet.txt 172.21.0.13
 
 **Vérification ciblée de Redis sur le port 6379 :**
 
-```bash
-nmap -sV -p6379 -oN ~/tp2-traces/scan-redis.txt 172.21.0.13
-```
+Commande effectuee : `nmap -sV -p6379 -oN ~/tp2-traces/scan-redis.txt 172.21.0.13`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/dde74edd-a2b8-4a04-aa5e-18248b819b6c" alt="Scan ciblé de Redis : le port 6379/tcp est ouvert et la version annoncée est Redis 7.4.11." width="800" />
@@ -148,11 +115,8 @@ nmap -sV -p6379 -oN ~/tp2-traces/scan-redis.txt 172.21.0.13
 
 *Capture 5 — Redis 7.4.11 répond sur `6379/tcp`. La capture utilise le nom de fichier `redis.txt` ; la commande ci-dessus harmonise ce nom avec `scan-redis.txt`.*
 
-**Vérification ciblée de SNMP sur UDP 161 :**
 
-```bash
-sudo nmap -sU -sV -p161 172.22.0.14
-```
+Commande effectuee : `sudo nmap -sU -sV -p161 172.22.0.14`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/d2335a61-ec13-4348-8315-4fe5ef76a2a2" alt="Scan UDP : 161/udp est ouvert, SNMP répond et le nom enum-edge-router-01 est annoncé." width="800" />
@@ -166,10 +130,8 @@ sudo nmap -sU -sV -p161 172.22.0.14
 
 **Objectif :** comparer les méthodes SYN et TCP connect sur la même cible et les mêmes ports.
 
-```bash
-sudo nmap -sS -p22,80 172.21.0.11
-nmap -sT -p22,80 172.21.0.11
-```
+
+Commandes effectuees : `sudo nmap -sS -p22,80 172.21.0.11` & `nmap -sT -p22,80 172.21.0.11`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/8a1ca5f6-dc2a-4095-8f72-17f9db508faf" alt="Comparaison des scans SYN et TCP connect : les commandes correctement saisies indiquent 22/tcp ouvert et 80/tcp fermé." width="665" />
@@ -202,10 +164,8 @@ nmap -sT -p22,80 172.21.0.11
 
 **Objectif :** obtenir une information complémentaire avec NSE et préciser ce qu’elle permet de conclure.
 
-```bash
-nmap -sC 172.21.0.10,11
-nmap -p6379 --script redis-info 172.21.0.13
-```
+
+Commandes effectuées : `nmap -sC 172.21.0.10,11` & `nmap -p6379 --script redis-info 172.21.0.13`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/36eee288-4510-46bc-9461-639c14d77d00" alt="Résultats NSE : méthode HTTP TRACE signalée, clés publiques SSH et informations Redis dont le rôle master." width="860" />
@@ -250,7 +210,6 @@ Le script HTTP signale aussi `TRACE` parmi les méthodes potentiellement risqué
 
 ## Mission 2 — Faire parler les services
 
-**Durée indicative :** 55 minutes.
 
 ### 2a — SMB : qu’est-ce qui change avec un compte ?
 
@@ -258,9 +217,7 @@ Le script HTTP signale aussi `TRACE` parmi les méthodes potentiellement risqué
 
 #### Découvrir les partages
 
-```bash
-smbclient -L //172.22.0.13 -U '%' -N
-```
+ Commande effectuee : `smbclient -L //172.22.0.13 -U '%' -N`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/313fbf33-59b6-4c31-971e-d0c476224aa5" alt="Énumération SMB de public, staff et IPC$, suivie d’essais contenant des erreurs de syntaxe ou visant la passerelle 172.22.0.1." width="1000" />
@@ -280,11 +237,9 @@ L’erreur de reconnexion **SMB1** visible après la liste concerne la recherche
 
 #### Tester la lecture dans le partage public
 
-```bash
-smbclient //172.22.0.13/public -U '%' -N -c 'ls; get policy.txt -'
-```
+Commande effectuee : `smbclient //172.22.0.13/public -U '%' -N -c 'ls; get policy.txt -'`
 
-Cette commande tente de lister les fichiers de `public`, puis de lire `policy.txt`. Le `-` final demande l’affichage du contenu dans le terminal.
+> Cette commande tente de lister les fichiers de `public`, puis de lire `policy.txt`. Le `-` final demande l’affichage du contenu dans le terminal.
 
 **Résultat consigné dans les notes :** le partage `public` est lisible sans identifiants personnels. Le fichier `policy.txt` indique :
 
@@ -299,23 +254,18 @@ Ces informations peuvent aider à comprendre l’organisation interne et à iden
 
 #### Tester staff sans compte personnel
 
-```bash
-smbclient //172.22.0.13/staff -U '%' -N -c 'ls'
-```
+Commande effectuee : `smbclient //172.22.0.13/staff -U '%' -N -c 'ls'`
 
 **Résultat consigné dans les notes :** accès refusé au partage `staff` dans ces conditions.
 
 ```text
 tree connect failed: NT_STATUS_ACCESS_DENIED
 ```
-
 Ce refus concerne l’ouverture du partage. Il faut conserver la trace correspondant à la bonne cible `172.22.0.13`.
 
 #### Comparer avec le compte fourni
 
-```bash
-smbclient //172.22.0.13/staff -U 'jdoe%Summer2024!' -c 'ls; get staff_roster.txt -'
-```
+Commande effectuee  : smbclient //172.22.0.13/staff -U 'jdoe%Summer2024!' -c 'ls; get staff_roster.txt -'`
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/c6631acc-66ad-4a6b-a2e6-de3d25412109" alt="Lecture réussie de staff_roster.txt dans le partage staff avec le compte fourni jdoe : annuaire interne et notes sur les sauvegardes." width="800" />
@@ -390,7 +340,8 @@ MySQL [employees]> select * from employees;
 ```
 Quel secret technique est stocké de façon lisible ?
 
-Admin et pw du compte sauvegarde. pwd stocké en clair.
+**Admin et pw du compte sauvegarde. pwd stocké en clair.**
+
 ```bash
 MySQL [employees]> select * from system_config;
 +----------------+------------------------+
@@ -404,7 +355,8 @@ MySQL [employees]> select * from system_config;
 +----------------+------------------------+
 ```
 Quelle donnée métier est sensible ?  
-la table des salaires 
+**la table des salaires **
+
 ```bash
 MySQL [employees]> select * from salaries;
 +----+-------------+---------------+--------------------------+--------------+
@@ -419,9 +371,9 @@ MySQL [employees]> select * from salaries;
 ```
 Quel est le lien avec le compte mentionné dans SMB ?
 
-Dans le fichier staff_roster.txt du partage SMB staff, nous avions découvert que le compte adminservice était utilisé pour les sauvegardes nocturnes.
+**Dans le fichier `staff_roster.txt` du partage SMB `staff`, nous avions découvert que le compte `adminservice` était utilisé pour les sauvegardes nocturnes.**
 
-Le document précisait également que son mot de passe devait être conservé dans le gestionnaire de mots de passe de l'équipe et non dans la table system_config.
+**Le document précisait également que son mot de passe `BaK-2024-c0ld!` devait être conservé dans le gestionnaire de mots de passe de l'équipe et non dans la table `system_config`.**
 
 Distinguez ce que vous avez prouvé et ce qui resterait à vérifier : vous n'avez pas testé ce secret sur un autre service.
 **Ce qu'on a prouvé :**
@@ -438,10 +390,7 @@ Distinguez ce que vous avez prouvé et ce qui resterait à vérifier : vous n'av
 | Commande | Explication | Utilisation |
 |---|---|---|
 
-
-
-`snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1`
-`
+Commande effectuee : `snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1`
 
 Information | Valeur |
 | -- | -- |
@@ -452,6 +401,7 @@ Information | Valeur |
 | Emplacement | HQ Datacenter - Rack 12 - Edge Rack |
 | Uptime annoncé | 79 jours, 5 h 25 min |
 | Community SNMP | public |
+
 
 Quelle information aiderait à préparer une attaque ? 
 
@@ -490,4 +440,9 @@ Recoupement des informations SMB et MySQL
 On a pu observer une pratique en matiere de back up de l'entreprise et trouver le pwd et l'user qui en est responsable. Aucun faile pour le moment, mais c'est clairmenet un risque sur les protocoles et les templates que l'entreprise reproduit pe ailleurs ( le style du mdp etc).
 
 ### 2d — Capturer puis expliquer une trace (~25 min)
+Commande effectuee : `ip -o -4 addr show`
+| Adresse IP | interface |
+| --- | --- |
+| 172.22.0.1/24 | br-e2ad975197b2 |
+| 172.22.0.1 | br-60b6b4b1e71e |
 
