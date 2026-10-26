@@ -8,20 +8,7 @@
 | **Périmètre de ces observations** | `172.21.0.0/24` et `172.22.0.0/24` |
 | **Avancement du document** | Mission 1 et partie 2a — SMB ; partie 2b à compléter |
 
-## Sommaire
 
-- [Carte observée](#carte-observée)
-- [Mission 1 — Cartographier et justifier ses observations](#mission-1--cartographier-et-justifier-ses-observations)
-  - [1a — Qui répond ?](#1a--qui-répond-)
-  - [1b — Quels ports, quels services ?](#1b--quels-ports-quels-services-)
-  - [1c — Comparer deux façons de scanner](#1c--comparer-deux-façons-de-scanner)
-  - [1d — Un script pour une question précise](#1d--un-script-pour-une-question-précise)
-- [Constats issus de la mission 1](#constats-issus-de-la-mission-1)
-- [Mission 2 — Faire parler les services](#mission-2--faire-parler-les-services)
-  - [2a — SMB : qu’est-ce qui change avec un compte ?](#2a--smb--quest-ce-qui-change-avec-un-compte-)
-  - [2b — MySQL : inspection avec l’accès administrateur fourni](#2b--mysql--inspection-avec-laccès-administrateur-fourni)
-
----
 
 ## Carte observée
 
