@@ -66,6 +66,25 @@ Pour chaque variante, tester les deux cas et noter le résultat avec `arp -n` su
 | B — reply       | ❌ ignorée            | ✅ entrée écrasée → M     |
 | C — gratuitous  | ❌ ignorée            | ✅ entrée écrasée → M     |
 
+
+```bash
+# CAS 1 — A ne connaît pas B
+# sur A :
+arp -d 10.9.0.6 ; arp -n        # plus d'entrée pour 10.9.0.6
+# sur M :
+python3 poison.py reply          # (puis gratuitous)
+# sur A :
+arp -n                           # l'entrée a-t-elle été créée ? (normalement NON)
+
+# CAS 2 — A connaît déjà B
+# sur A :
+arp -d 10.9.0.6 ; ping -c1 10.9.0.6 ; arp -n   # vraie MAC de B présente
+# sur M :
+python3 poison.py reply          # (puis gratuitous)
+# sur A :
+arp -n                           # écrasée vers MAC_M ? (normalement OUI)
+```
+
 ## Explication (point d'examen)
 
 Une **request** adressée à A pousse A à mémoriser l'expéditeur (il va devoir lui
@@ -77,4 +96,10 @@ l'arme fiable, la reply/gratuitous dépendent de l'état du cache.
 ## Pilier CIA menacé
 Confidentialité (on se met en position d'écouter le trafic) → mène au MITM (Task 2).
 
+
+
 <img width="1896" height="917" alt="image" src="https://github.com/user-attachments/assets/b32f0439-77a6-46b6-b71e-839913df01cc" />
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/feaaa013-ac4f-4db3-aa11-a50ba8694a00" />
+
+<img width="1917" height="971" alt="image" src="https://github.com/user-attachments/assets/3bdba884-2ff1-4460-a140-09c13066c771" />
+<img width="1826" height="906" alt="image" src="https://github.com/user-attachments/assets/4b2dd131-aba4-4a71-802c-a74860de91fb" />
