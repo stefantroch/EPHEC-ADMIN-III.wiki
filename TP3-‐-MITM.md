@@ -115,3 +115,71 @@ limite sa durée de vie.
 - **T1557.002** ARP Cache Poisoning · **T1040** Network Sniffing
 - Tactiques : Credential Access, Collection
 - Pilier CIA menacé : **Confidentialité** (on se met en position d'écouter) → brique du MITM (Task 2).
+
+# Exercice 2 · DNS Cache Poisoning (Local DNS Attack Lab)
+
+## Environnement
+
+| Rôle                     | Conteneur / IP     |
+|--------------------------|--------------------|
+| User (victime)           | `user` — 10.9.0.5  |
+| Local DNS Server (BIND9) | `local-dns-server` — 10.9.0.53 |
+| Attacker Nameserver      | `attacker-ns` — 10.9.0.153 (zone `attacker32.com` + fausse zone `example.com`) |
+| Attacker                 | `seed-attacker` — 10.9.0.1 |
+
+Simplifications volontaires du labo (dans `named.conf.options`) :
+- Port source DNS **fixé à 33333** (normalement aléatoire → rendrait l'attaque bien plus dure).
+- **DNSSEC désactivé** (sinon les réponses forgées seraient rejetées).
+
+## 2.4 — Test du setup (état "avant")
+
+**a) `dig ns.attacker32.com`** → `10.9.0.153`
+Le DNS local (10.9.0.53) a une *forward zone* pour `attacker32.com` : il transmet
+la requête au nameserver de l'attaquant, qui répond depuis son fichier de zone. ✅ Setup correct.
+
+**b) `dig www.example.com`** (via DNS local) → `connection timed out`
+Le DNS local tente de résoudre via les vrais serveurs `example.com` sur Internet
+mais n'y parvient pas (accès Internet de la VM requis). Chemin légitime = pas de réponse.
+
+**c) `dig @ns.attacker32.com www.example.com`** → `1.2.3.5`
+En interrogeant directement le nameserver de l'attaquant, on obtient la **fausse IP**
+`1.2.3.5` (fausse zone `example.com` hébergée sur 10.9.0.153).
+
+> Objectif de la Task 2 : faire en sorte que la commande (b), **sans `@`**, renvoie
+> elle aussi `1.2.3.5` — sans que l'utilisateur n'interroge jamais l'attaquant.
+
+## Task 2 — Cache poisoning du DNS local (à compléter)
+
+### Principe
+Plutôt que de spoofer la réponse vers l'utilisateur à chaque requête, on empoisonne
+le **cache du serveur DNS local** : une seule réponse forgée suffit, et l'effet dure
+jusqu'à expiration du TTL (ici 259200 s = 3 jours).
+
+### Préparatifs
+- Interface du réseau 10.9.0.0/24 : `br-________` (relevée avec `ip addr`)
+- Nom spoofé choisi : `www.example.___` (⚠️ rester cohérent : filtre, dig, zone)
+- Vider le cache avant chaque essai : `rndc flush` (sur le DNS local)
+
+### Déroulé
+1. (DNS local) `rndc flush`
+2. (Attaquant) lancer le script de sniff/spoof
+3. (User) `dig www.example.com`
+4. (User) vérifier la réponse = `1.2.3.5`  ← capture "après"
+5. (DNS local) `rndc dumpdb -cache ; cat /var/cache/bind/dump.db`  ← fausses entrées en cache
+
+### Code — `dns_attack.py` (extrait clé)
+```python
+# à compléter / coller l'extrait utilisé
+```
+
+### Observations
+- [ ] `dig www.example.com` renvoie `1.2.3.5` sans `@`
+- [ ] Le cache du DNS local contient la fausse entrée A (+ NS/Additional ajoutés par le script, Tasks 3 & 5)
+
+### Questions du débrief
+- **Combien de temps la victime reste-t-elle trompée ?** → tant que l'entrée est en cache, soit le TTL (259200 s ≈ 3 j), ou jusqu'à un `rndc flush`.
+- **Pour quels noms ?** → à remplir selon ce que le script injecte (juste `www.example.com`, ou tout le domaine via le faux NS de la Task 3).
+
+## ATT&CK & CIA
+- **T1557** Adversary-in-the-Middle · Tactiques : Credential Access, Collection
+- Pilier CIA : **Intégrité** (on falsifie la résolution de noms) → redirige la victime où l'attaquant veut.
