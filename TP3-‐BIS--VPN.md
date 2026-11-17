@@ -92,3 +92,34 @@ Chemin différent : `193.190.65.82:33892` → DNAT de fwnu0001 vers jmps0001 (RD
 
 
 <img width="1392" height="735" alt="image" src="https://github.com/user-attachments/assets/bff8e4d6-2288-4e0b-8cdc-9f139606802f" />
+
+
+##partie 1: OpenVPN
+
+### 1.1 Création des certificats.
+Il faut créer un certificat sur le serveur et sur l'utilisateur, les deux via le même organisme (ici on a fait du CAST)
+
+le mode  utilisateur demande certificat SSL/TLS + User Auth (privilégier un PWD long, c'est tjs le plus safe).
+
+
+<img width="648" height="203" alt="image" src="https://github.com/user-attachments/assets/555c38b3-d2d9-4b33-96d4-35b2d944b93a" />
+
+<img width="937" height="180" alt="image" src="https://github.com/user-attachments/assets/2fd5e4ff-c6e0-4c56-bd24-ef92be264616" />
+
+
+> PS : J'ai rencontré une erreur au début car il existe un certificat auto-signé utilisé par le GUI. 
+
+
+### 1.2 Configurer OpenVPN sur le serveur.
+
+> Cette partie parait simple mais il est important d'avoir en tête le récap au dessus.
+
+Ici nous configurons l'interface qui permet de communiquer avec notre firewall
+
+| Champ | Valeur | Raison |
+| --- | --- | ---- |
+| Interface | Wan/UDP/1194 | Interface via laquelle le fws0001 PAT |
+| Server Cert| CAST | chaine de confiance |
+| Tunnel Netw | 10.9.0.0/30 | Reseau seul |
+|Local Netw | 10.8.0.0/24 172.31.80.0/24  | VMNet + Interface Web |
+
