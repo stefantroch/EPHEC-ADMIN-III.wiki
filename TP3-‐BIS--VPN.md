@@ -149,5 +149,16 @@ Ce fichier contient tout la config ainsi que les clés. Vigilance absolule.
 importer le fichier dans l'interface utilisateur
 
 Bonus : ouvrir Pfsense > Status et gueter une connection.
+<img width="467" height="771" alt="image" src="https://github.com/user-attachments/assets/7c01b28a-43c2-44d4-986b-6d3c03f8e3a1" />
+
+<img width="1147" height="130" alt="image" src="https://github.com/user-attachments/assets/a8df086c-f033-42b7-9679-bb8f44972cc7" />
 
 
+Interesant : verifier avec ```route print ``` si le pc local sait ou aller
+
+
+j'ai rencontrés pas mal de pb car je n'acceptais pas les bons protocoles dans mon FW
+
+j'ai mis un bon vieux ANY et on est good
+
+<img width="1321" height="262" alt="image" src="https://github.com/user-attachments/assets/0d88ba20-f165-4985-b998-ceda2f747788" />
