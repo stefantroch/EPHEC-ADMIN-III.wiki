@@ -123,3 +123,31 @@ Ici nous configurons l'interface qui permet de communiquer avec notre firewall
 | Tunnel Netw | 10.9.0.0/30 | Reseau seul |
 |Local Netw | 10.8.0.0/24 172.31.80.0/24  | VMNet + Interface Web |
 
+### 1.4 Rulesets Firewall
+| Champ | Valeur | Raison |
+| --- | --- | ---- |
+| WAN | Allow UDP 1194 | Autoriser les connections UDP sur le port |
+| OpenVPN | Allow 10.9.0.0/30 | autoriser la source de mon tunnel   (pass)|
+
+
+> Dans les interfaces j'ai rencontré un pb :
+<img width="1215" height="295" alt="image" src="https://github.com/user-attachments/assets/01852e59-34ed-4b2d-81a3-17e8ca0420cd" />
+
+
+### 1.5 Exporter le fichier conf pour le client
+
+> J'ai essayé de le faire manuellement sur l'interface client mais laisse tomber.
+
+le mieux VPN > OpenVPN > Client Export
+
+<img width="325" height="226" alt="image" src="https://github.com/user-attachments/assets/bc211fb0-8166-49d0-a227-efa6ef212d03" />
+
+Ce fichier contient tout la config ainsi que les clés. Vigilance absolule.
+
+### 1.6 Test
+
+importer le fichier dans l'interface utilisateur
+
+Bonus : ouvrir Pfsense > Status et gueter une connection.
+
+
