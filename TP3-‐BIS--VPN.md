@@ -1,0 +1,94 @@
+# Récap – Chemin d'un paquet OpenVPN (groupe stu08)
+
+> TP T3014 – Firewalls & tunnels · PC maison → serveur dans le VMNet, aller et retour.
+
+## Les acteurs
+
+| Équipement | Rôle | Adresses utiles |
+|---|---|---|
+| Mon PC | client OpenVPN | 192.168.0.10 (LAN maison) |
+| Ma box | routeur maison, fait du **SNAT** | IP publique maison |
+| fwnu0001 | firewall enseignant, fait du **DNAT/PAT** | 193.190.65.82 (public) · 172.31.90.254 (stuWan) |
+| fwns0801 | mon pfSense, **serveur OpenVPN**, fin du tunnel | WAN 172.31.90.8 · MGM 172.31.80.208 · VMNet 10.8.0.254 |
+| Serveur | VM Debian à contrôler à distance | 10.8.0.x (VLAN 80, DHCP) |
+
+Règle PAT de fwnu0001 : `193.190.65.82:11908 → 172.31.90.8:1194`
+
+## L'idée clé : deux paquets l'un dans l'autre
+
+```
+┌──────────────── Paquet EXTÉRIEUR (l'enveloppe) ────────────────┐
+│ UDP  src: IP publique maison   dst: 193.190.65.82:11908        │
+│ ┌──────────── Paquet INTÉRIEUR (la lettre, chiffré) ──────────┐│
+│ │ src: IP de tunnel du PC      dst: serveur 10.8.0.x          ││
+│ └─────────────────────────────────────────────────────────────┘│
+└────────────────────────────────────────────────────────────────┘
+```
+
+- Le **NAT** (box, fwnu0001) ne touche **que l'enveloppe**. Il ne voit jamais la lettre : elle est chiffrée.
+- L'enveloppe s'arrête **sur pfSense** (c'est lui la destination, port 1194).
+- pfSense **ouvre** l'enveloppe et **route** la lettre vers le VLAN 80. Pas de NAT à cette étape.
+
+## Aller : PC → serveur
+
+| # | Tronçon | Source | Destination | Ce qui se passe |
+|---|---|---|---|---|
+| 1 | PC → box | 192.168.0.10:P1 | 193.190.65.82:11908 | le client envoie l'enveloppe |
+| 2 | box → Internet | **IP publique maison**:P2 | 193.190.65.82:11908 | **SNAT** : la box remplace la *source* |
+| 3 | fwnu0001 → fwns0801 | IP publique maison:P2 ¹ | **172.31.90.8:1194** | **DNAT/PAT** : fwnu remplace la *destination* (IP + port) |
+| 4 | dans fwns0801 | — | — | règle WAN autorise UDP 1194 → OpenVPN déchiffre l'enveloppe |
+| 5 | fwns0801 → serveur | IP de tunnel du PC | 10.8.0.x | **routage** (pas de NAT), règle de l'onglet OpenVPN |
+
+¹ À vérifier dans *Diagnostics > States* : fwnu0001 garde-t-il la source d'origine ou la remplace-t-il aussi ?
+
+## Retour : serveur → PC
+
+| # | Tronçon | Source | Destination | Ce qui se passe |
+|---|---|---|---|---|
+| 6 | serveur → fwns0801 | 10.8.0.x | IP de tunnel du PC | la destination n'est pas dans son réseau → envoi à sa **passerelle** 10.8.0.254 |
+| 7 | fwns0801 → fwnu0001 | 172.31.90.8:1194 | IP publique maison:P2 | pfSense remet la lettre dans une enveloppe, l'envoie à **sa passerelle** 172.31.90.254 |
+| 8 | fwnu0001 → Internet | **193.190.65.82:11908** | IP publique maison:P2 | **dé-DNAT** : la table d'états remet l'adresse publique en *source* |
+| 9 | box → PC | 193.190.65.82:11908 | **192.168.0.10:P1** | **dé-SNAT** : la table d'états remet l'IP privée en *destination* |
+| 10 | dans le PC | — | — | la réponse vient bien de l'adresse contactée → le client accepte et déchiffre |
+
+**À retenir sur le retour :**
+- Personne n'a besoin d'une règle « retour » : les NAT et les firewalls sont **stateful**. Ils se souviennent de la session (table d'états) et appliquent la traduction inverse automatiquement.
+- La traduction s'inverse de côté : un **DNAT** à l'aller réécrit la **source** au retour ; un **SNAT** à l'aller réécrit la **destination** au retour.
+- Le retour ne marche que si chaque équipement envoie la réponse **au bon endroit** : passerelle par défaut correcte, et réseau de tunnel **unique** (s'il chevauche le VLAN 80, l'étape 6 casse : le serveur cherche le PC sur son propre réseau).
+
+## Et le jump server ?
+
+Chemin différent : `193.190.65.82:33892` → DNAT de fwnu0001 vers jmps0001 (RDP). Le jump est sur **stuMgm**, il atteint pfSense par l'interface **MGM** (172.31.80.208), pas par le WAN. Les règles WAN du VPN ne le concernent pas.
+
+## Lexique
+
+| Terme | En une phrase |
+|---|---|
+| **NAT** | Réécriture d'adresses IP (et souvent de ports) dans un paquet qui traverse un équipement. |
+| **SNAT** | NAT sur la **source** : cacher des IP privées derrière une IP publique (ta box). |
+| **DNAT** | NAT sur la **destination** : rediriger une IP publique vers une machine interne (fwnu0001). |
+| **PAT / port forward** | DNAT qui change aussi le **port** (11908 → 1194). Permet à plusieurs groupes de partager une IP publique. |
+| **Masquerade / NAPT** | SNAT où plusieurs machines partagent une IP en se distinguant par le port source. |
+| **Table d'états (states, conntrack)** | Mémoire des sessions en cours ; sert à laisser passer et « dé-nater » les réponses. |
+| **Stateful** | Le firewall suit les sessions : une réponse à une session autorisée passe sans règle dédiée. |
+| **Tunnel** | Transport d'un paquet complet à l'intérieur d'un autre paquet. |
+| **Encapsulation** | Mettre la lettre dans l'enveloppe (et l'inverse : désencapsulation). |
+| **OpenVPN** | VPN basé sur TLS, surtout utilisé en accès distant (un PC vers un réseau). |
+| **IPsec** | VPN historique, surtout site à site, négocié en 2 phases par IKE. |
+| **Interface tun** | Interface virtuelle de niveau 3 créée par OpenVPN pour le tunnel. |
+| **Tunnel network** | Réseau d'où viennent les IP données aux clients VPN. Doit être unique dans toute l'infra. |
+| **Local network(s)** | Réseaux joignables via le VPN ; envoyés au client sous forme de routes. |
+| **Split tunnel / full tunnel** | Seuls certains réseaux passent par le VPN / tout le trafic du client y passe. |
+| **Passerelle par défaut** | Routeur à qui une machine envoie tout ce qui n'est pas dans ses réseaux. |
+| **Routage** | Choix de l'interface de sortie d'après l'IP de destination, sans modifier les adresses. |
+| **PKI** | L'ensemble CA + certificats qui permet de prouver des identités. |
+| **CA** | Autorité qui signe les certificats ; les deux côtés lui font confiance. |
+| **Certificat serveur / client** | Preuve d'identité du serveur / du client, signée par la CA. |
+| **TLS** | Protocole qui authentifie et chiffre la connexion OpenVPN. |
+| **tls-auth / tls-crypt** | Clé partagée en plus qui rejette les paquets non authentifiés (protège du DoS et du scan). |
+| **UDP vs TCP** | Même sécurité ; UDP est plus performant pour un VPN, TCP utile seulement pour passer des réseaux restrictifs. |
+| **VLAN** | Découpage d'un même réseau physique en réseaux logiques séparés (VLAN 80 = VMNet du groupe 08). |
+| **Anti-lockout** | Règle automatique de pfSense qui garde l'accès à l'interface web côté LAN/MGM. |
+
+
+<img width="1392" height="735" alt="image" src="https://github.com/user-attachments/assets/bff8e4d6-2288-4e0b-8cdc-9f139606802f" />
