@@ -162,3 +162,10 @@ j'ai rencontrés pas mal de pb car je n'acceptais pas les bons protocoles dans m
 j'ai mis un bon vieux ANY et on est good
 
 <img width="1321" height="262" alt="image" src="https://github.com/user-attachments/assets/0d88ba20-f165-4985-b998-ceda2f747788" />
+
+
+## partie 2: IPSEC avec un groupe
+
+### Partie 3: NAT(bonus)
+
+
