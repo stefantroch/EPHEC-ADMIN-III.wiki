@@ -48,14 +48,26 @@ Choose the desktop version otherwise you only will have to deal with the powersH
 <img width="712" height="552" alt="image" src="https://github.com/user-attachments/assets/a01cf03e-e3bc-41c6-b89f-04e4f604b28e" />
 
 After that the disk is visible and we can select it.
- USER Administrator PWD Administrator
+ USER Administrator PWD Administrator1234!
 
 </details>
 
 <details>
 <summary><b>Domain Controller Configuration</b></summary>
 
-Contenu ici.
+After the installation : 
+
+1. Change the Name : 
+
+I've renammed the computer ```DC-01```
+<img width="227" height="86" alt="image" src="https://github.com/user-attachments/assets/761d926f-2fcb-496c-8579-e0122b6eaa8a" />
+
+
+2. Set the ip address:
+
+> I didn't find de menu so I've received a quick tips:
+<img width="986" height="655" alt="image" src="https://github.com/user-attachments/assets/1c04940c-72e4-4363-aaf4-e108466e2274" />
+10
 
 </details>
 
