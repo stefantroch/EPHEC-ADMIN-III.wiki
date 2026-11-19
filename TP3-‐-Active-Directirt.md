@@ -50,6 +50,9 @@ Choose the desktop version otherwise you only will have to deal with the powersH
 After that the disk is visible and we can select it.
  USER Administrator PWD Administrator1234!
 
+
+
+
 </details>
 
 <details>
@@ -67,44 +70,67 @@ I've renammed the computer ```DC-01```
 
 > I didn't find de menu so I've received a quick tips:
 <img width="986" height="655" alt="image" src="https://github.com/user-attachments/assets/1c04940c-72e4-4363-aaf4-e108466e2274" />
-10
+
+I've a few problems for the internet. 
+So I needed to setup de vlan on pfsence and also add some rules. I've added rules only for TCP protocols.
+3. Define roles
+
+<img width="720" height="488" alt="image" src="https://github.com/user-attachments/assets/f65359a0-5d3e-43ba-9b55-12d3c47eaa0e" />
+
 
 </details>
 
 <details>
-<summary><b>DHCP Configuration</b></summary>
 
-Contenu ici.
+<summary><h2>Promote your server as a Domain Controller</h2></summary>
+<img width="677" height="313" alt="image" src="https://github.com/user-attachments/assets/3aa3ccc0-78d2-4c0b-89bc-eb397e490299" />
+
+<img width="747" height="535" alt="image" src="https://github.com/user-attachments/assets/7c46de71-19f6-406d-97c8-2b9b1a9799c4" />
+
+
+```bash
+net user Administrator MotDePasse123!
+```
+<img width="546" height="233" alt="image" src="https://github.com/user-attachments/assets/c705eb23-e71a-46d9-9963-e4b8fada54d0" />
 
 </details>
+
 
 <details>
-<summary><b>Active Directory Structure</b></summary>
+<summary><h2>DNS/h2></summary>
 
-Contenu ici.
-
+SO the configuration is on the network card of the machine so it's setp on on 127.0.0.1 so itself.
+On the menu of the tools; DNS => forwardes 1.1.1.1
 </details>
-
 <details>
-<summary><b>Client Configuration and Domain Join</b></summary>
+<summary><h2>DHCP/h2></summary>
 
-Contenu ici.
+```bash
+# Authorize DHCP server in Active Directory
+Add-DhcpServerInDC -DnsName "DC-LAB01.grp2_hyps1.lab" -IPAddress 10.2.0.10
 
+# Create DHCP scope
+Add-DhcpServerv4Scope `
+  -Name "Lab-Clients" `
+  -StartRange 10.20.0.101 `
+  -EndRange 10.20.0.111 `
+  -SubnetMask 255.255.255.0 `
+  -State Active
+
+# Configure DHCP options (Gateway, DNS, Domain)
+Set-DhcpServerv4OptionValue -ScopeId 10.20.0.0 `
+  -Router 10.20.0.254 `
+  -DnsServer 10.20.0.2 `
+  -DnsDomain "grp2_hyps1.lab"
+
+# Verify configuration
+Get-DhcpServerv4Scope
+Get-DhcpServerv4OptionValue -ScopeId 10.2.0.0
+
+```
 </details>
 
-<details>
-<summary><b>Group Policy Configuration</b></summary>
 
-Contenu ici.
-
-</details>
-
-<details>
-<summary><b>Final Configuration Summary</b></summary>
-
-Contenu ici.
-
-</details>
 
 <details>
 <summary><h2>Tips, Troubleshooting & FAQ</h2></summary>
