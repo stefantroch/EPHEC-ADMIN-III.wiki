@@ -23,3 +23,5 @@ Ici erreur qui nous donne la requete quil fait en vrai zebi cest le ' qui fait t
 pour savoir le nombre de colonnes tu fais un requete qui fonctionne.
 
 Bingo 
+
+SQLMAP permet d'automatiser zeb
