@@ -25,3 +25,10 @@ pour savoir le nombre de colonnes tu fais un requete qui fonctionne.
 Bingo 
 
 SQLMAP permet d'automatiser zeb
+
+<img width="1895" height="1087" alt="image" src="https://github.com/user-attachments/assets/b1673617-5abe-47ee-b045-097968ff983b" />
+
+
+
+<img width="1515" height="826" alt="image" src="https://github.com/user-attachments/assets/c88aef88-24cf-41c1-85dc-7063271fd728" />
+
