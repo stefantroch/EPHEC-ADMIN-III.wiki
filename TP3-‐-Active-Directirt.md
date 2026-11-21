@@ -181,3 +181,13 @@ puis jai remis full dhcp dessus
 Erratum j'ai juste rentré Administrator en username et cetait bon
 <img width="288" height="156" alt="image" src="https://github.com/user-attachments/assets/69aefaed-b809-4f27-b45f-2983c71386c7" />
 
+<img width="660" height="426" alt="image" src="https://github.com/user-attachments/assets/6c389a82-d8e2-4338-8a87-88dadecba867" />
+
+jai déplacé stefan dans user du coup et student aussi
+ Je co avec stefan
+<img width="698" height="542" alt="image" src="https://github.com/user-attachments/assets/c20fb08f-f8ec-44af-a540-b4cb7683b076" />
+
+new PWD MotDePasse123!
+je sais les pratiques sont pas bones de mattre ca ici en clair mais cest un exo et vu le nombre de labs qu'on a pas le choxi
+
+ca ma saoule ca vouilait pas du coup depuis lad j'ai laissé TEST1234! et jai decoché le must change pwd
