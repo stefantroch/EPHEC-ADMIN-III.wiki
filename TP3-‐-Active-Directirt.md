@@ -191,3 +191,62 @@ new PWD MotDePasse123!
 je sais les pratiques sont pas bones de mattre ca ici en clair mais cest un exo et vu le nombre de labs qu'on a pas le choxi
 
 ca ma saoule ca vouilait pas du coup depuis lad j'ai laissé TEST1234! et jai decoché le must change pwd
+
+GPO's
+
+NTP:
+<img width="486" height="467" alt="image" src="https://github.com/user-attachments/assets/0f3513ad-f6be-4be2-aabd-2c44e8bb9625" />
+
+<img width="955" height="478" alt="image" src="https://github.com/user-attachments/assets/9dbd36c0-5c16-4123-9a30-559c0fb566ee" />
+ fai moi les schemas comme ca 
+
+Group Policy Management
+ └─ Forest: stu08.lab
+     └─ Domains
+         └─ stu08.lab              ← clic droit ICI pour NTP-Clients
+             ├─ Default Domain Policy   ← clic droit → Edit pour les mots de passe
+             ├─ Computers          ← ton OU : clic droit ICI pour RDP-Students
+             ├─ Domain Controllers
+             ├─ Groups
+             ├─ users
+             └─ Group Policy Objects
+
+PWD
+
+<img width="1085" height="638" alt="image" src="https://github.com/user-attachments/assets/e852a65d-c044-46a4-ab88-bfe3dc8c1175" />
+
+j'ai rajotué un carac ici on a modifié lexistant
+
+
+RDP
+
+<img width="613" height="451" alt="image" src="https://github.com/user-attachments/assets/8221035e-10f8-4d19-9250-43b63afd978e" />
+met les étapes avant et le schéma cmme pré&cement pour chaque etpa
+
+<img width="405" height="480" alt="image" src="https://github.com/user-attachments/assets/5b27e4d4-07c8-44f0-b8b1-b69d53f59f35" />
+
+
+```gpuupdate /force```
+
+
+TEST
+
+<img width="647" height="618" alt="image" src="https://github.com/user-attachments/assets/dda22d18-823b-43d5-8cdd-ba0cedbe8a41" />
+
+<img width="1245" height="753" alt="image" src="https://github.com/user-attachments/assets/99426341-bf4b-44b6-b58a-892766e1d297" />
+
+pour les autrees test je vais laisser comme ca cest good
+
+
+Questions
+1. What does the acronym "fsmo" stand for in this course? Briefly explain the
+associated concept.
+2. What is a GPO? What is it for?
+3. In User Groups, what is the difference between a Security Group and a Distribution
+Group? What are the possible scopes of a Security Group and what does each
+scope mean?
+
+repond au question ci dessus
+Tout doit etreen anflais pas trop verbeux stp et une belle mise en page
+
+merci
