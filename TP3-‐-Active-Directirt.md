@@ -138,7 +138,22 @@ Get-DhcpServerv4OptionValue -ScopeId 10.2.0.0
 Contenu ici.
 
 </details>
-
-
+```Active Directory Users and Computers ADUC```
+USER OU
 <img width="953" height="653" alt="image" src="https://github.com/user-attachments/assets/dc05b44f-5eb9-4bc1-99db-a186ef7999cd" />
 
+<img width="897" height="690" alt="image" src="https://github.com/user-attachments/assets/583df311-1aff-4c0a-b7af-59dd4a3d54a5" />
+
+User Stefan : PWD Test1234!
+<img width="457" height="386" alt="image" src="https://github.com/user-attachments/assets/664bcee1-eedb-4891-ad6c-b8df23abbbf5" />
+
+
+GROUP OU
+<img width="442" height="375" alt="image" src="https://github.com/user-attachments/assets/4d5c0dc2-8480-4361-a5d3-2c570b600671" />
+
+Computer OU
+
+<img width="535" height="406" alt="image" src="https://github.com/user-attachments/assets/b436a7c0-3ef3-49bb-ad47-b9374d90d591" />
+
+ADD USer in groups Students
+<img width="386" height="152" alt="image" src="https://github.com/user-attachments/assets/30279552-c0f4-44dc-952e-0aba3e22bb97" />
