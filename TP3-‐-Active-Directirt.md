@@ -107,13 +107,13 @@ On the menu of the tools; DNS => forwardes 1.1.1.1
 
 ```bash
 # Authorize DHCP server in Active Directory
-Add-DhcpServerInDC -DnsName "DC-LAB01.grp2_hyps1.lab" -IPAddress 10.2.0.10
+Add-DhcpServerInDC -DnsName "DC-LAB01.grp2_hyps1.lab" -IPAddress 10.2.0.2
 
 # Create DHCP scope
 Add-DhcpServerv4Scope `
   -Name "Lab-Clients" `
-  -StartRange 10.20.0.101 `
-  -EndRange 10.20.0.111 `
+  -StartRange 10.20.0.100 `
+  -EndRange 10.20.0.150 `
   -SubnetMask 255.255.255.0 `
   -State Active
 
@@ -167,3 +167,17 @@ pb de storage
 J'ai du creer un nouveau storage, et migrer storage car ya eu une erreur de creation de storage. et en fait en faisant le transfert jme suis rendu compte que creer un dsik storage le doublait
 
 name du client : DC-01 Slave
+<img width="813" height="560" alt="image" src="https://github.com/user-attachments/assets/304de43d-719a-4721-a044-27e02797daa3" />
+
+ip 10.20.0.3 (dns) le master cest 10.20.0.2
+le rajouter dans le domain
+<img width="1020" height="450" alt="image" src="https://github.com/user-attachments/assets/c919fadc-31b4-414c-8ecb-10eb5af792ac" />
+
+jai eu une erreur jai du set time zone correctly sur le slave
+
+puis jai remis full dhcp dessus
+<img width="1026" height="777" alt="image" src="https://github.com/user-attachments/assets/b64538a3-f1b2-4304-9aa9-09729f1df236" />
+
+Erratum j'ai juste rentré Administrator en username et cetait bon
+<img width="288" height="156" alt="image" src="https://github.com/user-attachments/assets/69aefaed-b809-4f27-b45f-2983c71386c7" />
+
