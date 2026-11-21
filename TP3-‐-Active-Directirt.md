@@ -165,3 +165,5 @@ pb de storage
 <img width="1592" height="815" alt="image" src="https://github.com/user-attachments/assets/eaf70de6-0745-43a4-873f-a7158bdbdf36" />
 
 J'ai du creer un nouveau storage, et migrer storage car ya eu une erreur de creation de storage. et en fait en faisant le transfert jme suis rendu compte que creer un dsik storage le doublait
+
+name du client : DC-01 Slave
