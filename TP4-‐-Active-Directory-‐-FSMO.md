@@ -40,4 +40,32 @@ we run this command :
 netdom query fsmo
 ```
 <img width="461" height="140" alt="image" src="https://github.com/user-attachments/assets/0368eb40-89d4-423a-8ea8-98484a66722a" />
+<img width="891" height="402" alt="image" src="https://github.com/user-attachments/assets/e7e88c50-7497-454a-a4b8-3e462776e0a8" />
+I had a fewp problem of replicas so now its ok.
+
+
+1. Schema Master
+
+Context The Schema Master is the gatekeeper of the Active Directory structure. Since there is only one Schema Master per forest, we wanted to verify that the schema becomes read-only when this specific controller is down.
+
+Our Test
+
+We simulated a failure by shuting down de DC-01
+
+We logged into the secondary DC (DC-01-SLAVE) with the Administrator account.
+
+
+
+We opened ADSI Edit and attempted to create a new attribute in the Schema partition.
+
+<img width="417" height="232" alt="image" src="https://github.com/user-attachments/assets/7ff72898-45d7-46fd-ba38-2ffca81be3a4" />
+<img width="567" height="382" alt="image" src="https://github.com/user-attachments/assets/2e234dbe-c8c3-4de8-b69f-e4e0bfbc44c5" />
+
+<img width="698" height="303" alt="image" src="https://github.com/user-attachments/assets/b483ce4c-da59-47ee-801f-da5a887bf325" />
+
+
+
+2. RID Master
+
+3. PDC Emulator
 
