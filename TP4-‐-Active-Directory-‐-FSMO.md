@@ -142,17 +142,45 @@ The RID Master acts as a central distributor of identifiers. Allocating blocks a
 ## Scenario 4: PDC Emulator ⏳
 
 ### Scenario Description
-The PDC Emulator has three key jobs:
+The PDC Emulator is arguably the most critical FSMO role for the daily user experience. It acts as the central authority for several key functions: it manages recent password changes, handles account lockouts to prevent brute force attacks, supports legacy NT4 clients, and arguably most importantly, serves as the master time source for the entire domain.
 
-- **Time source**: reference clock for the whole domain.
-- **Password changes**: receives them in priority, so that a user can log on immediately on any DC.
-- **Account lockout**: centralizes failed logons to apply the lockout policy consistently.
+In our infrastructure, ´´´DC-01´´´ held this role initially, ensuring that password updates were immediate and time was synchronized across all machines.
 
 ### Procedure Performed
-<!-- TODO -->
-1. Shut down DC-01.
-2. On DC-01-Slave, reset Stefan's password in ADUC.
-3. Turn DC-01 back on and check propagation with `repadmin /showobjmeta DC-01 "CN=Stefan,OU=users,DC=stu08,DC=lab"` (lines `unicodePwd` / `pwdLastSet`).
+To understand the impact of losing the PDC, we conducted a "Before vs. After" test sequence:
+
+1.Verification: We first confirmed that ```DC-01``` was holding the PDC Emulator role using the command netdom query fsmo.
+
+<img width="486" height="182" alt="image" src="https://github.com/user-attachments/assets/77eba294-aa88-4e90-adb1-425efb750ffc" />
+
+2.Baseline Test (Online): While ```DC-01``` was running, we changed the password of a test user from a client machine joined to the domain. We immediately verified the login with this new user on a different session. Everything worked instantly because the PDC updated the credentials right away.
+
+3.Simulation: We then shutdown ```DC-01``` via Proxmox, leaving ```DC-01-SLAVE```as the only available DC.
+
+
+4:Degraded Mode Test (Offline): With the master offline, we repeated the operations:
+We changed the password for the same user again from the client.
+We attempted to log in on different machines using both the old and the new password.
+We observed the behavior regarding delays or inconsistencies during authentication. (ps: screen des tentatives de changement de mot de passe et login a rajouter ici)
+Time Synchronization: We also monitored the time evolution on the clients. Before the failure, they synced with DC-LAB01. After the failure, we watched to see if dcss0202 could take over or if drift occurred.
+
+###Observations
+The difference in behavior was noticeable. When DC-LAB01 (PDC Emulator) was available, password changes were applied almost instantly: after modification, the user could log in with their new password and the old one was rejected immediately. Account lockouts were also properly centralized.
+
+After shutting down ```DC-01```:
+
+Logins: Users could still log in using their existing passwords (thanks to dcss0202 and cached credentials).
+Password Changes: This became more sensitive. Without the PDC to instantly replicate the change, we observed that the system was less responsive, with potential delays or temporary inconsistencies between the old and new password.
+Time: Regarding time, while we didn't see a massive immediate drift in a short lab session, the clients lost their authoritative time source. In a longer outage, this would lead to clock drift.
+
+###Analysis
+This scenario highlights that the PDC Emulator is the "heartbeat" of the domain for users. Its failure doesn't crash the network immediately, but it significantly degrades the reliability of authentication and time synchronization.
+
+The main risks of a prolonged PDC outage are:
+
+Authentication issues: Password changes and account lockouts stop being centralized, leading to confusion.
+Time Drift: If the PDC is down for too long, clocks will drift. Since Kerberos relies heavily on timestamps (usually within a 5-minute tolerance), this eventually causes all authentication to fail.
+In a real architecture, it is best practice to host this role on a highly reliable DC (often paired with the RID Master), configure it to sync with a trusted external NTP source, and have a clear plan to transfer or seize the role to a second DC (dcss0202 in our case) if DC-LAB01 fails permanently.
 
 ### Observations
 <!-- TODO -->
