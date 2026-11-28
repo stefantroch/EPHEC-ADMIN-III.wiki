@@ -120,8 +120,10 @@ Observations The wizard failed almost immediately during this attempt It display
 
 2. With The DC ```DC-01``` online
 
-### Analysis
+Everything works perfectly.
 
+### Analysis
+This test highlights that the Domain Naming Master is not critical for minute-by-minute operations. Its failure effectively freezes the forest topology—preventing the addition or removal of domains—but does not impact authentication or GPOs within existing domains. In a production environment, this allows time to plan a role seizure rather than rushing a fix.
 
 </details>
 
@@ -156,26 +158,74 @@ The RID Master acts as a central distributor of identifiers. Allocating blocks a
 </details>
 
 <details>
-<summary><b>Scenario 4: PDC Emulator</b> ⏳</summary>
+<summary><b>Scenario 4: PDC Emulator</b></summary>
 
 ### Scenario Description
 The PDC Emulator has three key jobs:
 
 - **Time source**: reference clock for the whole domain.
-- **Password changes**: receives them in priority, so that a user can log on immediately on any DC.
+- **Password changes**: receives them in priority, so a user can log on immediately on any DC.
 - **Account lockout**: centralizes failed logons to apply the lockout policy consistently.
 
+We tested it in two phases: first with DC-01 online (baseline), then offline (degraded mode), to compare the behaviour.
+
 ### Procedure Performed
-<!-- TODO -->
-1. Shut down DC-01.
-2. On DC-01-Slave, reset Stefan's password in ADUC.
-3. Turn DC-01 back on and check propagation with `repadmin /showobjmeta DC-01 "CN=Stefan,OU=users,DC=stu08,DC=lab"` (lines `unicodePwd` / `pwdLastSet`).
+
+**Phase 1 — Baseline (DC-01 online).** We confirmed the role holder:
+
+```powershell
+netdom query fsmo
+```
+
+Then we changed a user's password from DC-01-Slave and checked that the change reached the PDC almost instantly.
+
+<img width="590" height="185" alt="image" src="https://github.com/user-attachments/assets/d4e948f7-1a2e-4498-b460-8cf3acb437c9" />
+<img width="353" height="173" alt="image" src="https://github.com/user-attachments/assets/12737a4b-e2c4-4c04-a790-949b9c38563a" />
+<img width="882" height="25" alt="image" src="https://github.com/user-attachments/assets/0a06a33d-a717-4622-b3ff-303ae1e7a606" />
+
+**Phase 2 — Degraded mode (DC-01 offline).** We shut down DC-01, then on DC-01-Slave:
+- reset the user's password again in ADUC;
+- tried to log on from different machines using both the old and the new password;
+- watched for delays or inconsistencies during authentication.
+
+We also confirmed the PDC was unreachable:
+
+```powershell
+dcdiag /test:knowsofroleholders /v
+```
+
+<img width="982" height="355" alt="image" src="https://github.com/user-attachments/assets/20aeaca0-0058-4b73-8a07-2efc007199a2" />
+<img width="885" height="57" alt="image" src="https://github.com/user-attachments/assets/d9f47ad7-7fa1-4fa0-bb4a-31ff75dfc686" />
+
+**Time check.** We also monitored the clients' time. While DC-01 was up they synced with it; after the shutdown we watched whether DC-01-Slave took over or whether the clocks started to drift.
+
+**Propagation check.** Finally, we turned DC-01 back on and checked that the change had replicated:
+
+```powershell
+repadmin /showobjmeta DC-01 "CN=Test Test2,OU=users,DC=stu08,DC=lab"
+```
+
+(look at the `unicodePwd` and `pwdLastSet` lines).
 
 ### Observations
-<!-- TODO -->
+The difference in behaviour was noticeable.
+
+**With DC-01 (PDC Emulator) online**, password changes applied almost instantly: right after the change, the user could log on with the new password and the old one was rejected immediately. Account lockouts were correctly centralized.
+
+**After shutting down DC-01:**
+- **Logins** — users could still log on with their existing passwords, thanks to DC-01-Slave and cached credentials.
+- **Password changes** — this became more sensitive. Without the PDC to receive the change through the urgent-replication channel, the system was less responsive, with possible delays or temporary inconsistency between the old and new password.
+- **Time** — we didn't see a large drift in such a short session, but the clients had lost their authoritative time source; a longer outage would lead to clock drift.
 
 ### Analysis
-<!-- TODO -->
+The PDC Emulator is the "heartbeat" of the domain for users. Its failure doesn't crash the network immediately, but it clearly degrades the reliability of authentication and time synchronization.
+
+The main risks of a prolonged PDC outage are:
+
+1. **Authentication issues** — password changes and account lockouts are no longer centralized, which leads to confusion (a user could log on with an old password on a DC that hasn't replicated the change yet).
+2. **Time drift** — if the PDC stays down too long, clocks drift. Since Kerberos relies on timestamps (5-minute tolerance), this eventually breaks all authentication.
+
+Best practice is to host this role on a highly reliable DC (often paired with the RID Master), sync it with a trusted external NTP source, and keep a clear plan to transfer — or seize, if DC-01 dies for good — the role to a second DC (DC-01-Slave in our case).
 
 </details>
 
@@ -183,17 +233,43 @@ The PDC Emulator has three key jobs:
 <summary><b>Scenario 5: Infrastructure Master</b> ⏳</summary>
 
 ### Scenario Description
-The Infrastructure Master keeps references to objects from **other domains** up to date. For example, when a user from domain A is a member of a group in domain B, it makes sure the group shows the user's name and not a raw SID.
+The Infrastructure Master is a domain-level role designed to keep track of references to objects located in other domains. For example, if a user from Domain A is added to a group in Domain B, the Infrastructure Master ensures the reference (GUID, SID, DN) stays updated so that the group lists show names, not just raw SIDs.
+
 
 ### Procedure Performed
-<!-- TODO -->
-Note: ADUC cannot move an object between two domains (*Move* only works inside a domain). A cross-domain move requires **ADMT** (Active Directory Migration Tool).
+We followed a standard testing procedure to verify this hypothesis:
 
+
+1.Verification: We started by checking the FSMO role distribution on ```DC-01``` using ```netdom query fsmo```, confirming it was indeed the Infrastructure Master.
+
+<img width="1542" height="802" alt="image" src="https://github.com/user-attachments/assets/7deb2db7-0467-4a72-81c8-2928d61487f2" />
+
+2. Baseline Operations: We set up some basic operations: adding test users to security groups and verifying permissions on ```DC-01-SLAVE``` while the environment was healthy.
+
+
+<img width="1027" height="842" alt="image" src="https://github.com/user-attachments/assets/cb9e5dcc-2086-498b-bc2a-3bb8df3a7928" />
+
+<img width="1028" height="838" alt="image" src="https://github.com/user-attachments/assets/a1acbe4d-3b7c-4bf1-9e3a-b655f3e6aa75" />
+
+3. Simulation: We then shut down ```DC-01``` via the Proxmox interface, effectively killing the Infrastructure Master role.
+
+4. Testing in Isolation: With only dcss0202 online, we reproduced the same operations:
+   * We added and removed users from various groups.
+   * We checked the member lists and Access Control Lists (ACLs) to see if any "raw" SIDs or inconsistencies appeared.
 ### Observations
-<!-- TODO -->
+
+In our single-domain context, the failure of the Infrastructure Master had absolutely no visible impact. Adding users to groups continued to work normally, and all names resolved correctly in the administration consoles. This confirmed our theory: since there were no "phantom objects" (references to other domains) to update, the Infrastructure Master effectively had no work to do.
 
 ### Analysis
-<!-- TODO -->
+
+
+This scenario is an excellent illustration of how network topology dictates the importance of FSMO roles.
+
+* In a multi-domain forest: This role is critical. If it fails, administrators might see raw SIDs instead of user names in group memberships, which causes confusion.
+* In a single-domain forest (like ours): The role is virtually transparent.
+All common operations (authentication, group management) functioned perfectly because dcss0202 could resolve all local objects natively. It demonstrates that not all FSMO failures are equally catastrophic; it depends entirely on the complexity of the AD Forest.
+
+
 
 </details>
 
