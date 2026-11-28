@@ -1,6 +1,7 @@
 # Lab 4 – Active Directory FSMO
 
-## Overview
+<details>
+<summary><b>Overview</b></summary>
 
 In this lab, we studied how the **FSMO roles** (Flexible Single Master Operations) work in practice and what happens when the DC holding them fails. The environment runs on Windows Server 2025, virtualized on Proxmox.
 
@@ -20,9 +21,10 @@ Our goals:
 
 <img width="1211" height="427" alt="image" src="https://github.com/user-attachments/assets/afa8d88c-23b7-4ee9-b37d-4d9492d78079" />
 
----
+</details>
 
-## Second Domain Controller
+<details>
+<summary><b>Second Domain Controller</b></summary>
 
 As suggested in the lab, we reused the Windows client and promoted it as a second DC.
 
@@ -42,9 +44,10 @@ As suggested in the lab, we reused the Windows client and promoted it as a secon
 
 > ⚠️ We first tried to clone DC-01 in Proxmox. This is a bad idea: the clone has the same name, IP, SID and AD database, which can corrupt the domain (USN rollback). We deleted it.
 
----
+</details>
 
-## Initial Setup & FSMO Roles
+<details>
+<summary><b>Initial Setup & FSMO Roles</b></summary>
 
 To get a baseline before the failure tests, we checked the role holders with `netdom query fsmo`. As expected on a fresh installation, **DC-01 holds all five roles**: Schema Master, Domain Naming Master, PDC Emulator, RID Master and Infrastructure Master.
 
@@ -66,9 +69,10 @@ repadmin /replicate DC-01-SLAVE DC-01 "CN=Schema,CN=Configuration,DC=stu08,DC=la
 
 After that, both DCs showed `0 / 5` failures.
 
----
+</details>
 
-## Scenario 1: Schema Master
+<details>
+<summary><b>Scenario 1: Schema Master</b></summary>
 
 ### Scenario Description
 The Schema Master is the gatekeeper of the Active Directory structure. There is only one per forest. We wanted to verify that the schema becomes read-only when this DC is down.
@@ -91,26 +95,38 @@ The operation was refused with error `0x202b – A referral was returned from th
 ### Analysis
 The Schema Master role is strictly enforced: other DCs only hold a read-only copy of the schema and redirect any write to the role holder. Without it, the AD structure is **frozen**: no new classes or attributes can be added. Standard operations for existing users are not affected.
 
----
+</details>
 
-## Scenario 2: Domain Naming Master ⏳
+<details>
+<summary><b>Scenario 2: Domain Naming Master</b> </summary>
 
 ### Scenario Description
 The Domain Naming Master guarantees that domain names are unique in the forest. It is the only DC allowed to add or remove domains. We wanted to see if its absence affects daily operations or only the forest structure.
 
 ### Procedure Performed
-<!-- TODO -->
-A new domain is created by promoting a new server (a third VM, fresh install) with *Add a new domain to an existing forest* → child domain `child.stu08.lab`. We try this promotion with DC-01 shut down, then again with DC-01 online.
+
+A new domain is created by promoting a new server (a third VM, fresh install, WinCLient) with *Add a new domain to an existing forest* → child domain `child.stu08.lab`. We try this promotion with DC-01 shut down, then again with DC-01 online.
 
 ### Observations
-<!-- TODO -->
+1. With The DC ```DC-01``` offfline
+So I created the new vm, I installed the AD options and when I tried to add a child domain this wizard appared
+
+<img width="1008" height="816" alt="image" src="https://github.com/user-attachments/assets/aa1c0797-8f0d-4b79-897a-8da6c56de0c6" />
+
+Observations The wizard failed almost immediately during this attempt It displayed an error message indicating that the Domain Naming Master could not be contacted.
+
+<img width="958" height="228" alt="image" src="https://github.com/user-attachments/assets/36917a5c-da38-4a70-b886-c566f3123187" />
+
+
+2. With The DC ```DC-01``` online
 
 ### Analysis
-<!-- TODO -->
 
----
 
-## Scenario 3: RID Master
+</details>
+
+<details>
+<summary><b>Scenario 3: RID Master</b></summary>
 
 ### Scenario Description
 Every security object (user, group, computer) needs a unique **SID**, made of the domain SID plus a **RID** (Relative ID). The RID Master hands out blocks of RIDs (500 by default) to each DC, so that two DCs never use the same range.
@@ -137,50 +153,23 @@ This autonomy is temporary. If we had created objects on a large scale (for exam
 ### Analysis
 The RID Master acts as a central distributor of identifiers. Allocating blocks avoids SID collisions while letting each DC work on its own for a long time. Its failure has **no immediate impact**: existing users keep working, and a moderate number of new objects can still be created. The problem only appears when a pool is exhausted. In production, the RID Master should be on a reliable server (often with the PDC Emulator), and RID pool consumption should be monitored.
 
----
+</details>
 
-## Scenario 4: PDC Emulator ⏳
+<details>
+<summary><b>Scenario 4: PDC Emulator</b> ⏳</summary>
 
 ### Scenario Description
-The PDC Emulator is arguably the most critical FSMO role for the daily user experience. It acts as the central authority for several key functions: it manages recent password changes, handles account lockouts to prevent brute force attacks, supports legacy NT4 clients, and arguably most importantly, serves as the master time source for the entire domain.
+The PDC Emulator has three key jobs:
 
-In our infrastructure, ´´´DC-01´´´ held this role initially, ensuring that password updates were immediate and time was synchronized across all machines.
+- **Time source**: reference clock for the whole domain.
+- **Password changes**: receives them in priority, so that a user can log on immediately on any DC.
+- **Account lockout**: centralizes failed logons to apply the lockout policy consistently.
 
 ### Procedure Performed
-To understand the impact of losing the PDC, we conducted a "Before vs. After" test sequence:
-
-1.Verification: We first confirmed that ```DC-01``` was holding the PDC Emulator role using the command netdom query fsmo.
-
-<img width="486" height="182" alt="image" src="https://github.com/user-attachments/assets/77eba294-aa88-4e90-adb1-425efb750ffc" />
-
-2.Baseline Test (Online): While ```DC-01``` was running, we changed the password of a test user from a client machine joined to the domain. We immediately verified the login with this new user on a different session. Everything worked instantly because the PDC updated the credentials right away.
-
-3.Simulation: We then shutdown ```DC-01``` via Proxmox, leaving ```DC-01-SLAVE```as the only available DC.
-
-
-4:Degraded Mode Test (Offline): With the master offline, we repeated the operations:
-We changed the password for the same user again from the client.
-We attempted to log in on different machines using both the old and the new password.
-We observed the behavior regarding delays or inconsistencies during authentication. (ps: screen des tentatives de changement de mot de passe et login a rajouter ici)
-Time Synchronization: We also monitored the time evolution on the clients. Before the failure, they synced with DC-LAB01. After the failure, we watched to see if dcss0202 could take over or if drift occurred.
-
-###Observations
-The difference in behavior was noticeable. When DC-LAB01 (PDC Emulator) was available, password changes were applied almost instantly: after modification, the user could log in with their new password and the old one was rejected immediately. Account lockouts were also properly centralized.
-
-After shutting down ```DC-01```:
-
-Logins: Users could still log in using their existing passwords (thanks to dcss0202 and cached credentials).
-Password Changes: This became more sensitive. Without the PDC to instantly replicate the change, we observed that the system was less responsive, with potential delays or temporary inconsistencies between the old and new password.
-Time: Regarding time, while we didn't see a massive immediate drift in a short lab session, the clients lost their authoritative time source. In a longer outage, this would lead to clock drift.
-
-###Analysis
-This scenario highlights that the PDC Emulator is the "heartbeat" of the domain for users. Its failure doesn't crash the network immediately, but it significantly degrades the reliability of authentication and time synchronization.
-
-The main risks of a prolonged PDC outage are:
-
-Authentication issues: Password changes and account lockouts stop being centralized, leading to confusion.
-Time Drift: If the PDC is down for too long, clocks will drift. Since Kerberos relies heavily on timestamps (usually within a 5-minute tolerance), this eventually causes all authentication to fail.
-In a real architecture, it is best practice to host this role on a highly reliable DC (often paired with the RID Master), configure it to sync with a trusted external NTP source, and have a clear plan to transfer or seize the role to a second DC (dcss0202 in our case) if DC-LAB01 fails permanently.
+<!-- TODO -->
+1. Shut down DC-01.
+2. On DC-01-Slave, reset Stefan's password in ADUC.
+3. Turn DC-01 back on and check propagation with `repadmin /showobjmeta DC-01 "CN=Stefan,OU=users,DC=stu08,DC=lab"` (lines `unicodePwd` / `pwdLastSet`).
 
 ### Observations
 <!-- TODO -->
@@ -188,9 +177,10 @@ In a real architecture, it is best practice to host this role on a highly reliab
 ### Analysis
 <!-- TODO -->
 
----
+</details>
 
-## Scenario 5: Infrastructure Master ⏳
+<details>
+<summary><b>Scenario 5: Infrastructure Master</b> ⏳</summary>
 
 ### Scenario Description
 The Infrastructure Master keeps references to objects from **other domains** up to date. For example, when a user from domain A is a member of a group in domain B, it makes sure the group shows the user's name and not a raw SID.
@@ -205,9 +195,10 @@ Note: ADUC cannot move an object between two domains (*Move* only works inside a
 ### Analysis
 <!-- TODO -->
 
----
+</details>
 
-## FSMO Role Failover ⏳
+<details>
+<summary><b>FSMO Role Failover</b> ⏳</summary>
 
 ### Objective
 Transfer the **PDC Emulator** and **RID Master** roles from DC-01 to DC-01-Slave.
@@ -222,9 +213,10 @@ Transfer the **PDC Emulator** and **RID Master** roles from DC-01 to DC-01-Slave
 <!-- TODO: screenshot -->
 Run `netdom query fsmo`: PDC and RID must now show DC-01-Slave.
 
----
+</details>
 
-## Procedure – Switch FSMO roles between two DCs
+<details>
+<summary><b>Procedure – Switch FSMO roles between two DCs</b></summary>
 
 **Before starting:** both DCs online, replication healthy (`repadmin /replsummary` = 0 failures), and an account in Domain Admins (plus Enterprise Admins for Domain Naming and Schema Admins for Schema).
 
@@ -253,36 +245,92 @@ ntdsutil → roles → connections → connect to server DC-01-Slave → q → t
 
 **After the transfer:** run `netdom query fsmo` and `repadmin /syncall /AdeP`. If the PDC moved, make the new PDC the external NTP source.
 
----
+</details>
 
-## Issues Encountered & Solutions
+<details>
+<summary><b>Issues Encountered & Solutions</b></summary>
 
-| Issue | Solution |
-|---|---|
-| Cloned DC would not start | Never clone a DC → deleted the clone, reused the client |
-| Credentials refused on the client | Typo (`Administor`) and noVNC keyboard → created a `labadmin` account with a simple password |
-| Replication error 1908 | Re-register DNS, restart netlogon, force replication of the Schema partition |
-| ADSI Edit error `0x57` | Wrong value typed → copy/paste values from Notepad |
+### Issue 1 – Cloning the second DC was a dead end
+**The challenge.** Our first idea to get a second DC was to clone DC-01 in Proxmox. The clone would not boot properly, and even if it had, it would have been dangerous.
 
----
+**The fix.** We deleted the clone and reused the Windows client instead (as the lab suggests). A cloned DC keeps the same machine SID, name, IP and AD database as the original; running both at once leads to identity conflicts and a **USN rollback** that can corrupt the directory. A new DC must always be a fresh install promoted into the domain.
 
-## Questions & Final Analysis
+### Issue 2 – Promoting the second DC: wrong credentials
+**The challenge.** The promotion wizard kept refusing our credentials. We also saw a typo (`Administor`) and the noVNC console mangling some characters on our AZERTY keyboard.
+
+**The fix.** The wizard defaults to the **local** administrator, which has no rights on `stu08.lab`. We provided a **domain** account explicitly (`STU08\Administrator`, or UPN form `Administrator@stu08.lab`). To avoid the keyboard issues entirely, we also created a dedicated `labadmin` account with a simple password. The promotion and replication then went through.
+
+### Issue 3 – Accessing the schema (ADSI Edit)
+**The challenge.** For Scenario 1 we had to write to the schema, but by default ADSI Edit was connected to the *Default naming context*, where the schema attributes are not visible.
+
+**The fix.** We right-clicked ADSI Edit → **Connect to…** and explicitly selected the **Schema** naming context. (For the MMC console instead, the snap-in has to be registered first with `regsvr32 schmmgmt.dll`.) A first write attempt also failed with `0x57 – The parameter is incorrect`, which turned out to be a typo in the attribute values — we fixed it by copying the values from Notepad.
+
+### Issue 4 – Replication error 1908 after promotion
+**The challenge.** Just after the promotion, `repadmin /replsummary` reported `1908 – Could not find the domain controller for this domain`.
+
+**The fix.** The two DCs could not find each other via DNS. We re-registered them (`ipconfig /registerdns`, `Restart-Service netlogon`), forced replication (`repadmin /syncall /AdeP`), and manually replicated the **Schema** partition, which had failed once during the reboot and was never retried. After that, both DCs showed `0 / 5` failures.
+
+### Issue 5 – "No visible impact" is the expected result for some roles
+**The challenge.** When testing the Domain Naming Master and the Infrastructure Master, shutting down the holder seemed to break nothing. We first thought our test was wrong.
+
+**The explanation.** This was logical for our **single-domain** forest. The Infrastructure Master only has work when users from one domain belong to groups in another; the Domain Naming Master only matters when adding or removing domains. "No visible error" was the correct, expected result here.
+
+### Issue 6 – Standard user cannot log on to a DC
+**The challenge.** Trying to open a session on DC-01-Slave with the user `stefan` returned *"The sign-in method you're trying to use isn't allowed."*
+
+**The explanation.** This is normal: the *Default Domain Controllers Policy* only lets administrators log on interactively to a Domain Controller. Since the former client is now a DC, a standard user is rejected.
+
+### Issue 7 – The GUI only shows 3 of the 5 roles
+**The challenge.** After transferring roles in ADUC, we almost assumed all five had moved. But the *Operations Masters* tab in ADUC only covers **3 roles** (RID, PDC, Infrastructure).
+
+**The fix.** We adopted a strict rule: always confirm with the command line. `netdom query fsmo` is the single source of truth — it showed the 3 domain roles on the new DC while the 2 forest roles (Schema, Domain Naming) stayed on DC-01.
+
+</details>
+
+<details>
+<summary><b>Lessons Learned</b></summary>
+
+- **Credentials matter.** Always mind the account context (local vs domain). Using `Administrator@stu08.lab` removes any ambiguity during a promotion.
+- **Context is key in ADSI Edit.** You are not always looking at the whole directory — selecting the right naming context (Schema, Configuration, Domain) is essential.
+- **Topology dictates impact.** Not every FSMO failure is catastrophic. In a simple single-domain forest, some roles are essentially dormant.
+- **Trust the command line.** GUIs are fragmented (roles split across three consoles) and can be misleading. `netdom query fsmo` gives the whole forest state in one command.
+- **Never clone or snapshot-restore a DC** without proper tooling — the risk of USN rollback is real.
+
+</details>
+
+<details>
+<summary><b>Questions & Final Analysis</b></summary>
 
 ### 1. What are the impacts of each FSMO role crashing?
 
-| Role | Impact |
-|---|---|
-| **Schema Master** | No schema changes (new attributes, Exchange or AD upgrades). No daily impact. |
-| **Domain Naming Master** | Cannot add or remove domains. No daily impact. |
-| **RID Master** | Object creation continues until the local RID pools are empty, then fails. |
-| **PDC Emulator** | Most visible: time drift (Kerberos fails beyond 5 min), delayed password changes, inconsistent account lockouts. |
-| **Infrastructure Master** | Cross-domain references are no longer updated. No effect in a single domain or if all DCs are Global Catalogs. |
+Based on our simulations, the impact of an FSMO failure falls into three levels of criticality.
+
+**A. The "silent" failures (forest roles)**
+
+- **Schema Master** — Daily operations (logins, file access) are completely unaffected. The impact is purely administrative: we cannot modify the AD structure (add attributes for new software, raise the functional level) until it is restored. We confirmed this in Scenario 1: the schema write was refused, but existing users kept working.
+- **Domain Naming Master** — A crash is invisible to users. The only restriction is that no domain can be added to or removed from the forest; the topology becomes effectively read-only.
+
+**B. The "delayed" failure (RID Master)**
+
+- **RID Master** — Acts like a time bomb. Because each DC keeps a local buffer of RIDs, the network runs normally for a while (we created 10 users with the master offline, Scenario 3). The failure only becomes blocking when a DC exhausts its local pool and cannot request a new block, which then prevents the creation of any new security principal (user, group, computer).
+
+**C. The "high-visibility" failures (PDC & Infrastructure)**
+
+- **PDC Emulator** — The most critical role. A crash degrades the experience immediately: password changes may not replicate in priority, account lockouts become inconsistent, and the domain loses its authoritative time source. A long outage can break Kerberos entirely once clocks drift past 5 minutes.
+- **Infrastructure Master** — Invisible in our single-domain lab, but in a multi-domain forest a crash leads to stale group memberships, where users from other domains show up as raw SIDs instead of resolved names.
 
 ### 2. What strategies could you put in place to minimize these impacts?
 
-- At least **two DCs per domain**, on different physical hosts.
-- **Smart role placement**: PDC and RID on the most reliable DC, forest roles on the forest root DC.
-- **Monitoring**: `dcdiag`, `repadmin`, alerts on DC availability, time sync and RID pools.
-- Regular **System State backups** of the DCs.
-- A **documented and tested procedure** to transfer or seize roles.
-- **Never clone** a DC or restore an old snapshot (USN rollback).
+A defense-in-depth approach:
+
+**1. Redundancy is key.** Never run a domain on a single server. At least two DCs ensure that authentication and replication survive one failure, and give a surviving partner to seize roles to if needed.
+
+**2. Smart role placement.** Don't put all the eggs in one basket. Place the **PDC Emulator and RID Master** on a high-performance DC (the most solicited roles), and keep the **Schema and Domain Naming** roles on a separate, well-protected DC.
+
+**3. "Transfer" first, "Seize" last.** Seizing is destructive — the old DC must never come back online. Always attempt a graceful **transfer** first; seizing is the "nuclear option" reserved for a permanent hardware death.
+
+**4. Proactive monitoring.** Don't wait for a user to complain. Track **time drift** (to protect the PDC), **RID pool levels** (to catch RID Master issues early) and **replication health** (`repadmin`, `dcdiag`).
+
+**5. Documentation & drills.** Keep a written disaster-recovery plan and regularly practise transferring and seizing roles in a test environment, so the team doesn't panic in production. Keep regular **System State backups** of the DCs.
+
+</details>
