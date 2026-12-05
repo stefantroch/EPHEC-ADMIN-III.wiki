@@ -1,4 +1,5 @@
-Stefan Troch
+**Student:** Stéfan Troch & Benjamin Junion
+**Group:** 08
 
 # Lab 3 – Active Directory
 
