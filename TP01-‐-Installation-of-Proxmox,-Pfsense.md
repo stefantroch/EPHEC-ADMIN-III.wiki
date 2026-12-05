@@ -1,4 +1,6 @@
-Troch Stéfan
+**Student:** Stéfan Troch & Benjamin Junion
+**Group:** 08
+
 <details>
 <summary><b>  Intro</b></summary>
 
