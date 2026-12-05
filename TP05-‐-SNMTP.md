@@ -141,3 +141,46 @@ ok tt mes warn resolu
 <img width="1116" height="92" alt="image" src="https://github.com/user-attachments/assets/768a1e33-67a9-419a-ad6b-161502882b35" />
  heureusemenbt que ja iback up le fichier env.
 
+<img width="2527" height="497" alt="image" src="https://github.com/user-attachments/assets/3d01ab1e-1f70-4f35-9f05-42c872ef43db" />
+
+apt install snmpd
+apt install -y snmpd
+nano /etc/snmp/snmpd.conf
+
+agentAddress udp:161
+rocommunity labo5
+sysLocation Labo EPHEC
+sysContact benja
+
+
+Echange entre snmtp et les 2 proxmox
+
+<img width="1667" height="400" alt="image" src="https://github.com/user-attachments/assets/b2860923-170f-4953-8c03-e658681aed12" />
+
+on peut y voir les differents OID
+
+
+voici une trame : un GET REQUEST
+
+<img width="322" height="130" alt="image" src="https://github.com/user-attachments/assets/97330f8c-ddfb-453e-ae07-bbb7e15330c9" />
+
+
+avec un community en clair. pas ouf.
+
+
+<img width="1307" height="132" alt="image" src="https://github.com/user-attachments/assets/377ad83f-7a84-423f-867a-55b10d407430" />
+
+
+8 firsts tram We have all types of request 
+
+<img width="647" height="421" alt="image" src="https://github.com/user-attachments/assets/9aed6473-feba-4d92-8f34-df280f985f6d" />
+
+
+request 1/2
+
+
+ 6 reponse
+<img width="527" height="416" alt="image" src="https://github.com/user-attachments/assets/ef0eb787-2282-40c4-99f3-6092fcc2466c" />
+
+8 response
+<img width="587" height="265" alt="image" src="https://github.com/user-attachments/assets/417c8502-e970-4635-a657-fee6ce2850ad" />
