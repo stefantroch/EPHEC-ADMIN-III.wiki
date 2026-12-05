@@ -1,5 +1,5 @@
-Benjamin Junion
-Troch Stéfan
+**Student:** Stéfan Troch & Benjamin Junion
+**Group:** 08
 
 # Lab 5 – SNMP
 
