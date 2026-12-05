@@ -534,8 +534,17 @@ An **SNMP Trap** is an asynchronous notification sent by the agent to the manage
 
 ---
 
-## 8. To do
+## Bibliography
 
-- [x] SNMP synthesis (OID & MIB, authentication & community, SNMPv3 benefits, traps)
-- [ ] Bibliography
-- [ ] AI usage notice
+- LibreNMS – *Installing LibreNMS*. https://docs.librenms.org/Installation/Install-LibreNMS/
+- Net-SNMP – *snmpd.conf manual page*. http://www.net-snmp.org/docs/man/snmpd.conf.html
+- Netgate – *pfSense Outbound NAT*. https://docs.netgate.com/pfsense/en/latest/nat/outbound.html
+- Wireshark Wiki – *SNMP*. https://wiki.wireshark.org/SNMP
+
+## AI usage notice
+
+Claude (Anthropic) was used as an assistant during this lab for:
+- troubleshooting the installation and the network ;
+- formatting this wiki page (structure, collapsible sections).
+
+All commands were executed, tested and verified by us on our infrastructure.
