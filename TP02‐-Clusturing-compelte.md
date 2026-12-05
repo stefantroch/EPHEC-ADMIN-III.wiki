@@ -1,6 +1,6 @@
 # Lab 2 - Proxmox Cluster and Shared Storage
 
-**Student:** Stéfan Troch  
+**Student:** Stéfan Troch & Benjamin Junion
 **Group:** 08
 
 <details>
